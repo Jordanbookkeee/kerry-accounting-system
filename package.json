@@ -1,0 +1,29 @@
+{
+  "name": "kerry-accounting-system",
+  "version": "1.0.0",
+  "description": "ระบบจัดการรายได้และรายจ่ายสำหรับร้านส่งของ Kerry",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 3000"
+  },
+  "keywords": [
+    "accounting",
+    "income",
+    "expense",
+    "delivery",
+    "thailand"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/kerry-accounting.git"
+  },
+  "dependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "recharts": "^2.10.0",
+    "xlsx": "^0.18.5"
+  }
+}

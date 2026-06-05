@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerry Accounting System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/tabler-icons.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            color-scheme: light dark;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1a1a1a;
+                color: #f5f5f5;
+            }
+        }
+
+        #root {
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Color scheme for light mode */
+        :root {
+            --color-background-primary: white;
+            --color-background-secondary: #f9f9f9;
+            --color-background-tertiary: #f5f5f5;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #666;
+            --color-text-tertiary: #999;
+            --color-border-tertiary: rgba(0, 0, 0, 0.1);
+            --color-border-secondary: rgba(0, 0, 0, 0.15);
+            --color-border-primary: rgba(0, 0, 0, 0.2);
+            --border-radius-md: 8px;
+            --border-radius-lg: 12px;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background-primary: #2a2a2a;
+                --color-background-secondary: #333;
+                --color-background-tertiary: #1a1a1a;
+                --color-text-primary: #f5f5f5;
+                --color-text-secondary: #aaa;
+                --color-text-tertiary: #777;
+                --color-border-tertiary: rgba(255, 255, 255, 0.1);
+                --color-border-secondary: rgba(255, 255, 255, 0.15);
+                --color-border-primary: rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            font-family: inherit;
+            font-size: 14px;
+            padding: 0.5rem;
+            border: 0.5px solid var(--color-border-secondary);
+            border-radius: var(--border-radius-md);
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            transition: all 0.2s;
+        }
+
+        input[type="date"]:hover,
+        input[type="number"]:hover,
+        textarea:hover,
+        select:hover {
+            border-color: var(--color-border-primary);
+        }
+
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #FF9500;
+            box-shadow: 0 0 0 2px rgba(255, 149, 0, 0.1);
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.10.3/Recharts.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = window.Recharts;
+
+        function KerryAccounting() {
+            const [currentDate, setCurrentDate] = useState(new Date());
+            const [dailyData, setDailyData] = useState({});
+            const [holidays, setHolidays] = useState({});
+            const [newHoliday, setNewHoliday] = useState('');
+            const [activeTab, setActiveTab] = useState('entry');
+            const [formData, setFormData] = useState({
+                deliveryFee: '',
+                boxFee: '',
+                outcome: '',
+                notes: ''
+            });
+
+            const dateKey = currentDate.toISOString().split('T')[0];
+            const monthKey = currentDate.toISOString().slice(0, 7);
+
+            // Load data from localStorage
+            useEffect(() => {
+                const savedData = localStorage.getItem('kerryData');
+                const savedHolidays = localStorage.getItem('kerryHolidays');
+                if (savedData) setDailyData(JSON.parse(savedData));
+                if (savedHolidays) setHolidays(JSON.parse(savedHolidays));
+            }, []);
+
+            // Save data to localStorage
+            const saveData = (data, type = 'data') => {
+                if (type === 'data') {
+                    localStorage.setItem('kerryData', JSON.stringify(data));
+                } else {
+                    localStorage.setItem('kerryHolidays', JSON.stringify(data));
+                }
+            };
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+            };
+
+            const handleSaveEntry = () => {
+                if (!formData.deliveryFee && !formData.boxFee && !formData.outcome) {
+                    alert('กรุณากรอกข้อมูลอย่างน้อยหนึ่งรายการ');
+                    return;
+                }
+                
+                const newData = {
+                    ...dailyData,
+                    [dateKey]: {
+                        deliveryFee: parseFloat(formData.deliveryFee) || 0,
+                        boxFee: parseFloat(formData.boxFee) || 0,
+                        outcome: parseFloat(formData.outcome) || 0,
+                        notes: formData.notes,
+                        date: dateKey
+                    }
+                };
+                
+                setDailyData(newData);
+                saveData(newData);
+                setFormData({ deliveryFee: '', boxFee: '', outcome: '', notes: '' });
+                alert('บันทึกข้อมูลสำเร็จ');
+            };
+
+            const handleAddHoliday = () => {
+                if (!newHoliday) return;
+                const newHolidays = { ...holidays, [newHoliday]: true };
+                setHolidays(newHolidays);
+                saveData(newHolidays, 'holidays');
+                setNewHoliday('');
+            };
+
+            const handleRemoveHoliday = (date) => {
+                const newHolidays = { ...holidays };
+                delete newHolidays[date];
+                setHolidays(newHolidays);
+                saveData(newHolidays, 'holidays');
+            };
+
+            const currentDayData = dailyData[dateKey] || { deliveryFee: 0, boxFee: 0, outcome: 0, notes: '' };
+
+            const getMonthlyData = () => {
+                const monthEntries = Object.entries(dailyData).filter(([key]) => key.startsWith(monthKey));
+                const summary = {
+                    totalIncome: 0,
+                    totalOutcome: 0,
+                    daysWithData: 0,
+                    deliveryTotal: 0,
+                    boxTotal: 0
+                };
+
+                monthEntries.forEach(([, data]) => {
+                    summary.deliveryTotal += data.deliveryFee;
+                    summary.boxTotal += data.boxFee;
+                    summary.totalIncome += data.deliveryFee + data.boxFee;
+                    summary.totalOutcome += data.outcome;
+                    summary.daysWithData++;
+                });
+
+                return summary;
+            };
+
+            const getChartData = () => {
+                const monthEntries = Object.entries(dailyData)
+                    .filter(([key]) => key.startsWith(monthKey))
+                    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
+
+                return monthEntries.map(([date, data]) => ({
+                    date: new Date(date).toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }),
+                    income: data.deliveryFee + data.boxFee,
+                    outcome: data.outcome,
+                    profit: (data.deliveryFee + data.boxFee) - data.outcome
+                }));
+            };
+
+            const handleExport = () => {
+                const monthEntries = Object.entries(dailyData)
+                    .filter(([key]) => key.startsWith(monthKey))
+                    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
+
+                const wb = XLSX.utils.book_new();
+                const wsData = [
+                    ['วันที่', 'ค่าส่งของ', 'ค่ากล่อง', 'รายได้รวม', 'รายจ่าย', 'กำไร', 'หมายเหตุ']
+                ];
+
+                monthEntries.forEach(([date, data]) => {
+                    const income = data.deliveryFee + data.boxFee;
+                    const profit = income - data.outcome;
+                    wsData.push([date, data.deliveryFee, data.boxFee, income, data.outcome, profit, data.notes]);
+                });
+
+                const summary = getMonthlyData();
+                wsData.push([]);
+                wsData.push([`สรุปเดือน ${new Date(monthKey).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}`]);
+                wsData.push(['ค่าส่งของ', summary.deliveryTotal]);
+                wsData.push(['ค่ากล่อง', summary.boxTotal]);
+                wsData.push(['รายได้รวม', summary.totalIncome]);
+                wsData.push(['รายจ่าย', summary.totalOutcome]);
+                wsData.push(['กำไรสุทธิ', summary.totalIncome - summary.totalOutcome]);
+
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                ws['!cols'] = [{ wch: 15 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, ws, "รายงาน");
+                XLSX.writeFile(wb, `Kerry_${monthKey}.xlsx`);
+            };
+
+            const monthlyData = getMonthlyData();
+            const chartData = getChartData();
+            const isHoliday = new Date(dateKey).getDay() === 0 || holidays[dateKey];
+
+            return (
+                <div style={{ fontFamily: 'var(--font-sans)', maxWidth: '1000px', margin: '0 auto' }}>
+                    {/* Header */}
+                    <div style={{ marginBottom: '2rem', borderBottom: '2px solid #FF9500', paddingBottom: '1rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '0.5rem' }}>
+                            <i className="ti ti-package" style={{ fontSize: '32px', color: '#FF9500' }}></i>
+                            <div>
+                                <h1 style={{ fontSize: '24px', fontWeight: 500, margin: '0', color: 'var(--color-text-primary)' }}>Kerry ร้านส่งของ</h1>
+                                <p style={{ fontSize: '13px', margin: '0', color: 'var(--color-text-secondary)' }}>ระบบจัดการรายได้-รายจ่าย</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Date and Status */}
+                    <div style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '1rem', 
+                        marginBottom: '2rem',
+                        background: isHoliday ? '#FFE8D6' : 'var(--color-background-secondary)',
+                        padding: '1rem',
+                        borderRadius: 'var(--border-radius-lg)',
+                        border: '0.5px solid ' + (isHoliday ? '#FF9500' : 'var(--color-border-tertiary)')
+                    }}>
+                        <input 
+                            type="date" 
+                            value={dateKey}
+                            onChange={(e) => setCurrentDate(new Date(e.target.value + 'T00:00:00'))}
+                        />
+                        <div style={{ flex: 1 }}>
+                            <p style={{ margin: 0, fontSize: '14px', fontWeight: 500 }}>
+                                {new Date(dateKey).toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                            </p>
+                            {isHoliday && <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#FF7500', fontWeight: 500 }}>🎉 วันหยุด</p>}
+                        </div>
+                    </div>
+
+                    {/* Tabs */}
+                    <div style={{ display: 'flex', gap: '8px', marginBottom: '1.5rem', borderBottom: '0.5px solid var(--color-border-tertiary)', overflowX: 'auto' }}>
+                        {[
+                            { id: 'entry', label: 'บันทึกรายวัน', icon: 'ti-notes' },
+                            { id: 'monthly', label: 'รายงานเดือน', icon: 'ti-chart-bar' },
+                            { id: 'holidays', label: 'วันหยุด', icon: 'ti-calendar' }
+                        ].map(tab => (
+                            <button
+                                key={tab.id}
+                                onClick={() => setActiveTab(tab.id)}
+                                style={{
+                                    padding: '0.75rem 1rem',
+                                    border: 'none',
+                                    background: 'transparent',
+                                    borderBottom: activeTab === tab.id ? '2px solid #FF9500' : '2px solid transparent',
+                                    color: activeTab === tab.id ? '#FF7500' : 'var(--color-text-secondary)',
+                                    cursor: 'pointer',
+                                    fontSize: '14px',
+                                    fontWeight: activeTab === tab.id ? 500 : 400,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    whiteSpace: 'nowrap'
+                                }}
+                            >
+                                <i className={`ti ${tab.icon}`} style={{ fontSize: '16px' }}></i>
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Daily Entry Tab */}
+                    {activeTab === 'entry' && (
+                        <div style={{ background: 'var(--color-background-primary)', padding: '1.5rem', borderRadius: 'var(--border-radius-lg)', border: '0.5px solid var(--color-border-tertiary)' }}>
+                            <h2 style={{ fontSize: '16px', fontWeight: 500, marginTop: 0, marginBottom: '1rem', color: 'var(--color-text-primary)' }}>บันทึกข้อมูลวันนี้</h2>
+                            
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '1.5rem' }}>
+                                <div>
+                                    <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>ค่าส่งของ (บาท)</label>
+                                    <input 
+                                        type="number" 
+                                        name="deliveryFee"
+                                        value={formData.deliveryFee}
+                                        onChange={handleInputChange}
+                                        placeholder="0"
+                                        style={{ width: '100%' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>ค่ากล่อง (บาท)</label>
+                                    <input 
+                                        type="number" 
+                                        name="boxFee"
+                                        value={formData.boxFee}
+                                        onChange={handleInputChange}
+                                        placeholder="0"
+                                        style={{ width: '100%' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>รายจ่าย (บาท)</label>
+                                    <input 
+                                        type="number" 
+                                        name="outcome"
+                                        value={formData.outcome}
+                                        onChange={handleInputChange}
+                                        placeholder="0"
+                                        style={{ width: '100%' }}
+                                    />
+                                </div>
+                            </div>
+
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>หมายเหตุ</label>
+                                <textarea 
+                                    name="notes"
+                                    value={formData.notes}
+                                    onChange={handleInputChange}
+                                    placeholder="เช่น ค่าน้ำมัน ค่าที่จอดรถ ฯลฯ"
+                                    style={{ width: '100%', minHeight: '80px', resize: 'vertical' }}
+                                />
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '1.5rem' }}>
+                                <div style={{ background: '#FFF3E0', padding: '0.75rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #FFD6B0' }}>
+                                    <p style={{ fontSize: '11px', color: '#B86D00', margin: 0, marginBottom: '4px' }}>รายได้รวม</p>
+                                    <p style={{ fontSize: '18px', fontWeight: 500, color: '#FF7500', margin: 0 }}>{(currentDayData.deliveryFee + currentDayData.boxFee).toLocaleString('th-TH')}</p>
+                                </div>
+                                <div style={{ background: '#F3E5F5', padding: '0.75rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #E1BEE7' }}>
+                                    <p style={{ fontSize: '11px', color: '#6A1B9A', margin: 0, marginBottom: '4px' }}>รายจ่าย</p>
+                                    <p style={{ fontSize: '18px', fontWeight: 500, color: '#6A1B9A', margin: 0 }}>{(currentDayData.outcome).toLocaleString('th-TH')}</p>
+                                </div>
+                            </div>
+
+                            <button 
+                                onClick={handleSaveEntry}
+                                style={{
+                                    width: '100%',
+                                    padding: '0.75rem',
+                                    background: '#FF9500',
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: 'var(--border-radius-md)',
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                    fontSize: '14px'
+                                }}
+                            >
+                                <i className="ti ti-check" style={{ marginRight: '6px' }}></i>
+                                บันทึกข้อมูล
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Monthly Report Tab */}
+                    {activeTab === 'monthly' && (
+                        <div style={{ background: 'var(--color-background-primary)', padding: '1.5rem', borderRadius: 'var(--border-radius-lg)', border: '0.5px solid var(--color-border-tertiary)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                                <div>
+                                    <h2 style={{ fontSize: '16px', fontWeight: 500, margin: '0 0 0.5rem 0', color: 'var(--color-text-primary)' }}>
+                                        รายงานเดือน {new Date(monthKey).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}
+                                    </h2>
+                                    <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0 }}>บันทึก {monthlyData.daysWithData} วัน</p>
+                                </div>
+                                <button 
+                                    onClick={handleExport}
+                                    style={{
+                                        padding: '0.5rem 1rem',
+                                        background: '#4CAF50',
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: 'var(--border-radius-md)',
+                                        cursor: 'pointer',
+                                        fontSize: '12px',
+                                        fontWeight: 500,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
+                                    }}
+                                >
+                                    <i className="ti ti-download"></i>
+                                    Export Excel
+                                </button>
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '2rem' }}>
+                                <div style={{ background: '#FFF3E0', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #FFD6B0' }}>
+                                    <p style={{ fontSize: '11px', color: '#B86D00', margin: '0 0 8px 0', fontWeight: 500 }}>ค่าส่งของ</p>
+                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#FF7500', margin: 0 }}>{monthlyData.deliveryTotal.toLocaleString('th-TH')}</p>
+                                </div>
+                                <div style={{ background: '#F0F4FF', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #C5D9F7' }}>
+                                    <p style={{ fontSize: '11px', color: '#1976D2', margin: '0 0 8px 0', fontWeight: 500 }}>ค่ากล่อง</p>
+                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#1976D2', margin: 0 }}>{monthlyData.boxTotal.toLocaleString('th-TH')}</p>
+                                </div>
+                                <div style={{ background: '#E8F5E9', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #C8E6C9' }}>
+                                    <p style={{ fontSize: '11px', color: '#388E3C', margin: '0 0 8px 0', fontWeight: 500 }}>รายได้รวม</p>
+                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#388E3C', margin: 0 }}>{monthlyData.totalIncome.toLocaleString('th-TH')}</p>
+                                </div>
+                                <div style={{ background: '#FFEBEE', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #FFCDD2' }}>
+                                    <p style={{ fontSize: '11px', color: '#C62828', margin: '0 0 8px 0', fontWeight: 500 }}>รายจ่าย</p>
+                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#C62828', margin: 0 }}>{monthlyData.totalOutcome.toLocaleString('th-TH')}</p>
+                                </div>
+                            </div>
+
+                            <div style={{ background: '#FFF3E0', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '2px solid #FF9500', marginBottom: '2rem' }}>
+                                <p style={{ fontSize: '12px', color: '#B86D00', margin: '0 0 8px 0', fontWeight: 500 }}>💰 กำไรสุทธิ</p>
+                                <p style={{ fontSize: '28px', fontWeight: 500, color: '#FF7500', margin: 0 }}>
+                                    {(monthlyData.totalIncome - monthlyData.totalOutcome).toLocaleString('th-TH')}
+                                </p>
+                            </div>
+
+                            {chartData.length > 0 ? (
+                                <>
+                                    <h3 style={{ fontSize: '14px', fontWeight: 500, marginTop: '2rem', marginBottom: '1rem', color: 'var(--color-text-primary)' }}>กราฟรายได้และรายจ่าย</h3>
+                                    <div style={{ marginBottom: '2rem' }}>
+                                        <ResponsiveContainer width="100%" height={300}>
+                                            <BarChart data={chartData}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary)" />
+                                                <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
+                                                <YAxis tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
+                                                <Tooltip 
+                                                    formatter={(value) => value.toLocaleString('th-TH')}
+                                                    contentStyle={{ background: 'var(--color-background-primary)', border: '0.5px solid var(--color-border-tertiary)' }}
+                                                />
+                                                <Legend />
+                                                <Bar dataKey="income" fill="#FF9500" name="รายได้" />
+                                                <Bar dataKey="outcome" fill="#9C27B0" name="รายจ่าย" />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+
+                                    <h3 style={{ fontSize: '14px', fontWeight: 500, marginTop: '2rem', marginBottom: '1rem', color: 'var(--color-text-primary)' }}>แนวโน้มกำไร</h3>
+                                    <div style={{ marginBottom: '2rem' }}>
+                                        <ResponsiveContainer width="100%" height={300}>
+                                            <LineChart data={chartData}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary)" />
+                                                <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
+                                                <YAxis tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
+                                                <Tooltip 
+                                                    formatter={(value) => value.toLocaleString('th-TH')}
+                                                    contentStyle={{ background: 'var(--color-background-primary)', border: '0.5px solid var(--color-border-tertiary)' }}
+                                                />
+                                                <Legend />
+                                                <Line type="monotone" dataKey="profit" stroke="#FF7500" strokeWidth={2} name="กำไร" dot={{ fill: '#FF7500' }} />
+                                            </LineChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </>
+                            ) : (
+                                <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
+                                    <p>ยังไม่มีข้อมูลในเดือนนี้ กรุณาเพิ่มข้อมูลจากแท็บ "บันทึกรายวัน"</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Holidays Tab */}
+                    {activeTab === 'holidays' && (
+                        <div style={{ background: 'var(--color-background-primary)', padding: '1.5rem', borderRadius: 'var(--border-radius-lg)', border: '0.5px solid var(--color-border-tertiary)' }}>
+                            <h2 style={{ fontSize: '16px', fontWeight: 500, marginTop: 0, marginBottom: '1rem', color: 'var(--color-text-primary)' }}>จัดการวันหยุด</h2>
+                            
+                            <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '1rem' }}>🔔 วันอาทิตย์จะถือเป็นวันหยุดอัตโนมัติ คุณสามารถเพิ่มวันหยุดเพิ่มเติมได้</p>
+
+                            <div style={{ display: 'flex', gap: '8px', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+                                <input 
+                                    type="date" 
+                                    value={newHoliday}
+                                    onChange={(e) => setNewHoliday(e.target.value)}
+                                    style={{ flex: 1, minWidth: '150px' }}
+                                />
+                                <button 
+                                    onClick={handleAddHoliday}
+                                    style={{
+                                        padding: '0.5rem 1rem',
+                                        background: '#FF9500',
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: 'var(--border-radius-md)',
+                                        cursor: 'pointer',
+                                        fontWeight: 500
+                                    }}
+                                >
+                                    <i className="ti ti-plus"></i>
+                                </button>
+                            </div>
+
+                            <div>
+                                <h3 style={{ fontSize: '13px', fontWeight: 500, marginBottom: '0.75rem', color: 'var(--color-text-primary)' }}>วันหยุดเพิ่มเติม</h3>
+                                {Object.keys(holidays).length > 0 ? (
+                                    <div style={{ display: 'grid', gap: '8px' }}>
+                                        {Object.keys(holidays).sort().map(date => (
+                                            <div 
+                                                key={date}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'space-between',
+                                                    padding: '0.75rem',
+                                                    background: '#FFF3E0',
+                                                    borderRadius: 'var(--border-radius-md)',
+                                                    border: '0.5px solid #FFD6B0'
+                                                }}
+                                            >
+                                                <span style={{ fontSize: '13px', color: '#B86D00', fontWeight: 500 }}>
+                                                    {new Date(date).toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                                                </span>
+                                                <button 
+                                                    onClick={() => handleRemoveHoliday(date)}
+                                                    style={{
+                                                        padding: '0.25rem 0.5rem',
+                                                        background: 'transparent',
+                                                        border: '0.5px solid #FFD6B0',
+                                                        color: '#B86D00',
+                                                        borderRadius: 'var(--border-radius-md)',
+                                                        cursor: 'pointer',
+                                                        fontSize: '12px'
+                                                    }}
+                                                >
+                                                    <i className="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>ยังไม่มีวันหยุดเพิ่มเติม</p>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<KerryAccounting />, document.getElementById('root'));
+    </script>
+</body>
+</html>
