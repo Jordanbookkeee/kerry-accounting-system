@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kerry Accounting System</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/tabler-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
             margin: 0;
@@ -13,590 +13,2230 @@
             box-sizing: border-box;
         }
 
-        html {
-            color-scheme: light dark;
-        }
-
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #f5f5f5;
-            color: #1a1a1a;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            body {
-                background: #1a1a1a;
-                color: #f5f5f5;
-            }
-        }
-
-        #root {
+            font-family: 'Prompt', 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #2c3e50;
             min-height: 100vh;
             padding: 1rem;
         }
 
-        /* Color scheme for light mode */
-        :root {
-            --color-background-primary: white;
-            --color-background-secondary: #f9f9f9;
-            --color-background-tertiary: #f5f5f5;
-            --color-text-primary: #1a1a1a;
-            --color-text-secondary: #666;
-            --color-text-tertiary: #999;
-            --color-border-tertiary: rgba(0, 0, 0, 0.1);
-            --color-border-secondary: rgba(0, 0, 0, 0.15);
-            --color-border-primary: rgba(0, 0, 0, 0.2);
-            --border-radius-md: 8px;
-            --border-radius-lg: 12px;
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --color-background-primary: #2a2a2a;
-                --color-background-secondary: #333;
-                --color-background-tertiary: #1a1a1a;
-                --color-text-primary: #f5f5f5;
-                --color-text-secondary: #aaa;
-                --color-text-tertiary: #777;
-                --color-border-tertiary: rgba(255, 255, 255, 0.1);
-                --color-border-secondary: rgba(255, 255, 255, 0.15);
-                --color-border-primary: rgba(255, 255, 255, 0.2);
-            }
+        .header {
+            background: linear-gradient(135deg, #E63946 0%, #F77F00 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 8px 32px rgba(230, 57, 70, 0.25);
+            color: white;
+            border: none;
         }
 
-        input[type="date"],
+        .header h1 {
+            font-size: 32px;
+            color: white;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header p {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 400;
+            margin-top: 0.5rem;
+        }
+
+        h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-btn {
+            padding: 0.85rem 1.25rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #555;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #E63946 0%, #F77F00 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 16px rgba(230, 57, 70, 0.3);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            border-color: #E63946;
+            box-shadow: 0 4px 12px rgba(230, 57, 70, 0.15);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        label {
+            display: block;
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        input[type="text"],
         input[type="number"],
+        input[type="date"],
         textarea,
         select {
+            padding: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
             font-family: inherit;
-            font-size: 14px;
-            padding: 0.5rem;
-            border: 0.5px solid var(--color-border-secondary);
-            border-radius: var(--border-radius-md);
-            background: var(--color-background-primary);
-            color: var(--color-text-primary);
+            font-size: 32px;
+            width: 100%;
             transition: all 0.2s;
         }
 
-        input[type="date"]:hover,
-        input[type="number"]:hover,
-        textarea:hover,
-        select:hover {
-            border-color: var(--color-border-primary);
-        }
-
-        input[type="date"]:focus,
-        input[type="number"]:focus,
+        input:focus,
         textarea:focus,
         select:focus {
             outline: none;
             border-color: #FF9500;
-            box-shadow: 0 0 0 2px rgba(255, 149, 0, 0.1);
+            box-shadow: 0 0 0 4px rgba(255, 149, 0, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
         }
 
         button {
-            font-family: inherit;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 500;
             cursor: pointer;
             transition: all 0.2s;
         }
 
-        button:active {
-            transform: scale(0.98);
+        .btn-primary {
+            background: linear-gradient(135deg, #E63946 0%, #F77F00 100%);
+            color: white;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-delete-row {
+            background: #E74C3C;
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-delete-row:hover {
+            background: #da190b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+
+        thead {
+            background: #FFF3E0;
+        }
+
+        th {
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #B86D00;
+            border-bottom: 2px solid #FFD6B0;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .action-cell {
+            text-align: center;
+        }
+
+        input, textarea, select {
+            padding: 0.85rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Prompt', 'Sora', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #E63946;
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 2px solid #FFB74D;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(255, 179, 71, 0.15);
+        }
+
+        .date-selector input {
+            flex: 1;
+            min-width: 150px;
+            font-size: 16px;
+            padding: 0.85rem;
+            border: 2px solid #FFB74D;
+            background: white;
+        }
+
+        .date-info {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .date-info p {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-box {
+            padding: 1.25rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .summary-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .summary-box.income {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            border: 2px solid #4CAF50;
+        }
+
+        .summary-box.income .label {
+            color: #2E7D32;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-box.income .value {
+            color: #1B5E20;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .summary-box.expense {
+            background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD0 100%);
+            border: 2px solid #E63946;
+        }
+
+        .summary-box.expense .label {
+            color: #C2185B;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-box.expense .value {
+            color: #C62828;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .summary-box.profit {
+            background: #FFF3E0;
+            border: 2px solid #FF9500;
+        }
+
+        .summary-box.profit .label {
+            color: #B86D00;
+            font-size: 12px;
+        }
+
+        .summary-box.profit .value {
+            color: #FF7500;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .box-input-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 12px;
+            align-items: flex-end;
+            padding: 1.2rem;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .box-input-row label {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .box-input-row input {
+            font-size: 28px;
+            padding: 1rem;
+        }
+
+        .box-input-row > div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+            .box-input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .income-section {
+            background: #E8F5E9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 2px solid #4CAF50;
+            margin-bottom: 2rem;
+        }
+
+        .outcome-section {
+            background: #FFEBEE;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 2px solid #F44336;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #FF9500;
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #FF7500;
+            font-size: 22px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-section h3 {
+            margin-bottom: 1rem;
+            font-size: 16px;
+        }
+
+        .modal-item {
+            padding: 0.75rem;
+            background: #f9f9f9;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid #FF9500;
+        }
+
+        .modal-item-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-item-detail {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .clickable-row {
+            cursor: pointer;
+        }
+
+        .clickable-row:hover {
+            background-color: #FFF3E0 !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 18px;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
-    <div id="root"></div>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚚 Kerry Accounting</h1>
+            <p>ระบบจัดการรายได้-รายจ่ายสำหรับร้านส่งของ</p>
+        </div>
 
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.10.3/Recharts.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'entry')">📝 บันทึกรายวัน</button>
+            <button class="tab-btn" onclick="switchTab(event, 'boxes')">📦 ค่ากล่อง</button>
+            <button class="tab-btn" onclick="switchTab(event, 'monthly')">📊 รายงานเดือน</button>
+            <button class="tab-btn" onclick="switchTab(event, 'stats')">📊 สถิติกล่อง</button>
+            <button class="tab-btn" onclick="switchTab(event, 'stock')">🏠 Stock กล่อง</button>
+            <button class="tab-btn" onclick="switchTab(event, 'holidays')">🎉 วันหยุด</button>
+        </div>
 
-    <script type="text/babel">
-        const { useState, useEffect } = React;
-        const { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = window.Recharts;
+        <!-- Tab 1: Daily Entry -->
+        <div id="entry" class="tab-content active">
+            <h2 style="color: #FF7500; margin-bottom: 1.5rem;">📝 บันทึกข้อมูลรายวัน</h2>
+            
+            <div class="date-selector">
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 16px; margin-bottom: 8px;">เลือกวันที่</label>
+                    <input type="date" id="dateInput" onchange="updateDateInfo()">
+                </div>
+                <div class="date-info">
+                    <p class="day-name" id="dayName">วันจันทร์ 1 มกราคม 2567</p>
+                    <p class="holiday-label" id="holidayLabel" style="color: #FF7500; font-size: 12px; margin-top: 4px;"></p>
+                </div>
+            </div>
 
-        function KerryAccounting() {
-            const [currentDate, setCurrentDate] = useState(new Date());
-            const [dailyData, setDailyData] = useState({});
-            const [holidays, setHolidays] = useState({});
-            const [newHoliday, setNewHoliday] = useState('');
-            const [activeTab, setActiveTab] = useState('entry');
-            const [formData, setFormData] = useState({
-                deliveryFee: '',
-                boxFee: '',
-                outcome: '',
-                notes: ''
+            <div style="margin-bottom: 1.5rem;">
+                <label>💰 ค่าส่งของ Kerry (บาท)</label>
+                <input type="number" id="totalDelivery" placeholder="0" min="0" step="0.01" onchange="calculateDeliveryIncome()">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label>🚚 ค่าส่งของ Flash (บาท)</label>
+                <input type="number" id="flashDelivery" placeholder="0" min="0" step="0.01" onchange="calculateDeliveryIncome()">
+            </div>
+
+            <div class="summary" style="margin-bottom: 1.5rem;">
+                <div class="summary-box income">
+                    <div class="label">ค่าส่งของ Kerry (18%)</div>
+                    <div class="value" id="deliveryIncome">0</div>
+                </div>
+                <div class="summary-box income" style="background: #FFE0B2;">
+                    <div class="label">ค่าส่งของ Flash (18%)</div>
+                    <div class="value" id="flashIncome">0</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label>📸 Slip การโอน Kerry</label>
+                <input type="file" id="slipInput" accept="image/*" onchange="handleSlipUpload('kerry')">
+                <div id="slipPreview" style="margin-top: 1rem;"></div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label>📸 Slip การโอน Flash</label>
+                <input type="file" id="slipInputFlash" accept="image/*" onchange="handleSlipUpload('flash')">
+                <div id="slipPreviewFlash" style="margin-top: 1rem;"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="saveEntry()">✅ บันทึกข้อมูล</button>
+                <button class="btn-primary" style="background: #f44336;" onclick="deleteEntry()">🗑️ ยกเลิก</button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Boxes -->
+        <div id="boxes" class="tab-content">
+            <h2 style="color: #FF7500; margin-bottom: 1.5rem;">📦 ค่ากล่อง</h2>
+
+            <!-- Income Section -->
+            <div class="income-section">
+                <h3 style="color: #2E7D32; margin-top: 0;">💚 ค่ากล่องขายออก (รายรับ)</h3>
+                
+                <h4 style="color: #4CAF50; margin-top: 1.5rem;">🏤 กล่องไปรษณีย์</h4>
+                <div id="postalBoxesIncome"></div>
+
+                <h4 style="color: #4CAF50; margin-top: 1.5rem;">🚚 กล่องเคอรี่</h4>
+                <div id="kerryBoxesIncome"></div>
+            </div>
+
+            <!-- Outcome Section -->
+            <div class="outcome-section">
+                <h3 style="color: #C62828; margin-top: 0;">❌ ค่ากล่องซื้อมา (รายจ่าย)</h3>
+                
+                <h4 style="color: #F44336; margin-top: 1.5rem;">🏤 กล่องไปรษณีย์</h4>
+                <div id="postalBoxesOutcome"></div>
+
+                <h4 style="color: #F44336; margin-top: 1.5rem;">🚚 กล่องเคอรี่</h4>
+                <div id="kerryBoxesOutcome"></div>
+            </div>
+
+            <button class="btn-primary" onclick="saveBoxes()">✅ บันทึกค่ากล่อง</button>
+        </div>
+
+        <!-- Tab 3: Monthly Report -->
+        <div id="monthly" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="color: #FF7500; margin: 0 0 0.5rem 0;" id="monthTitle">รายงานเดือน</h2>
+                    <p class="text-muted" id="monthInfo">บันทึก 0 วัน</p>
+                </div>
+                <button class="btn-success" onclick="exportExcel()">📥 Export Excel</button>
+            </div>
+
+            <div class="summary">
+                <div class="summary-box income">
+                    <div class="label">รายได้รวม</div>
+                    <div class="value" id="monthIncome">0</div>
+                </div>
+                <div class="summary-box expense">
+                    <div class="label">รายจ่าย</div>
+                    <div class="value" id="monthExpense">0</div>
+                </div>
+            </div>
+
+            <div class="summary-box profit" style="margin-bottom: 2rem; text-align: left;">
+                <div class="label">💰 กำไรสุทธิเดือนนี้</div>
+                <div class="value" id="monthProfit" style="font-size: 32px; margin-top: 0.5rem;">0</div>
+            </div>
+
+            <h3>รายละเอียดรายวัน</h3>
+            <div id="monthTable" style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>วันที่</th>
+                            <th>รายได้</th>
+                            <th>รายจ่าย</th>
+                            <th>กำไร</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="monthTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">ยังไม่มีข้อมูลในเดือนนี้</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>📈 กราฟแนวโน้มรายได้-รายจ่าย-กำไร</h3>
+            <div style="background: white; padding: 1rem; border-radius: 8px; border: 1px solid #ddd; position: relative; height: 400px; margin-bottom: 2rem;">
+                <canvas id="monthChart"></canvas>
+            </div>
+
+            <h3>🏆 Top 10 กล่องขายดี</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>อันดับ</th>
+                            <th>กล่อง</th>
+                            <th>จำนวน</th>
+                            <th>ยอดขาย</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top10BoxesBody">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">ยังไม่มีข้อมูล</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted" style="margin-top: 0.5rem;">💡 ดูสถิติแบบเต็มได้ในแท็บ <strong>📈 สถิติกล่อง</strong></p>
+        </div>
+
+        <!-- Tab 4: Box Statistics -->
+        <div id="stats" class="tab-content">
+            <h2 style="color: #FF7500; margin-bottom: 1.5rem;">📈 สถิติกล่อง</h2>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="font-size: 16px;">เลือกเดือน</label>
+                <input type="month" id="statsMonth" style="font-size: 18px; padding: 0.75rem;">
+                <button class="btn-primary" style="width: auto; padding: 0.75rem 1rem; background: #2196F3; margin-top: 1rem;" onclick="updateBoxStats()">🔄 โหลดข้อมูล</button>
+            </div>
+
+            <h3>🏪 กล่องไปรษณีย์</h3>
+            <div style="overflow-x: auto; margin-bottom: 2rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>ไซต์</th>
+                            <th>จำนวนขาย</th>
+                            <th>ยอดขาย (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="postalStatsBody">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>🚚 กล่องเคอรี่</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>ไซต์</th>
+                            <th>จำนวนขาย</th>
+                            <th>ยอดขาย (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="kerryStatsBody">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="stock" class="tab-content">
+            <h2 style="color: #FF7500; margin-bottom: 1.5rem;">🏠 Stock กล่อง</h2>
+
+            <p class="text-muted" style="margin-bottom: 1.5rem;">📝 จัดการจำนวนกล่องคงเหลือ</p>
+
+            <h3 style="margin-top: 2rem;">📬 กล่องไปรษณีย์</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                <div id="postalStockContainer"></div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">🎁 กล่อง Kerry</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                <div id="kerryStockContainer"></div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn-primary" style="background: #4CAF50; width: auto; padding: 1rem 2rem;" onclick="saveStockData()">✅ บันทึก Stock</button>
+                <button class="btn-primary" style="background: #F44336; width: auto; padding: 1rem 2rem;" onclick="resetStockData()">🔄 Reset Stock</button>
+            </div>
+        </div>
+
+        <div id="holidays" class="tab-content">
+            <h2 style="color: #FF7500; margin-bottom: 1.5rem;">🎉 จัดการวันหยุด</h2>
+            
+            <p class="text-muted">🔔 วันอาทิตย์จะเป็นวันหยุดโดยอัตโนมัติ</p>
+
+            <div style="display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <label style="font-size: 16px;">เลือกวันหยุดเพิ่มเติม</label>
+                    <input type="date" id="newHolidayInput" style="font-size: 18px;">
+                </div>
+                <button class="btn-primary" style="background: #FF9500; align-self: flex-end; padding: 0.75rem 1rem; font-size: 16px; width: auto;" onclick="addHoliday()">➕ เพิ่ม</button>
+            </div>
+
+            <h3>รายชื่อวันหยุด</h3>
+            <div id="holidayList">
+                <p class="text-center text-muted">ยังไม่มีวันหยุดเพิ่มเติม (อาทิตย์เป็นวันหยุดอัตโนมัติ)</p>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Day Detail Modal -->
+    <div id="dayModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalDate">รายละเอียดวันที่ ...</h2>
+                <button class="close-btn" onclick="closeDayModal()">&times;</button>
+            </div>
+
+            <div class="modal-section">
+                <h3 style="color: #FF7500; font-size: 16px; font-weight: 600;">💰 ค่าส่ง</h3>
+                <div class="modal-item">
+                    <div class="modal-item-name">รวมทั้งหมด</div>
+                    <div class="modal-item-detail" id="modalDeliveryTotal">0 บาท</div>
+                </div>
+                <div class="modal-item">
+                    <div class="modal-item-name">ของคุณ (40%)</div>
+                    <div class="modal-item-detail" id="modalDeliveryYour">0 บาท</div>
+                </div>
+            </div>
+
+            <div class="modal-section" id="modalSlipSection" style="display: none;">
+                <h3 style="color: #FF9500; font-size: 16px; font-weight: 600;">📸 Slip การโอน</h3>
+                <div id="modalSlipImage"></div>
+            </div>
+
+            <div class="modal-section">
+                <h3 style="color: #4CAF50; font-size: 16px; font-weight: 600;">📦 ขายกล่อง (รายรับ)</h3>
+                <div id="modalIncomeBoxes"></div>
+            </div>
+
+            <div class="modal-section">
+                <h3 style="color: #F44336; font-size: 16px; font-weight: 600;">📦 ซื้อกล่อง (รายจ่าย)</h3>
+                <div id="modalOutcomeBoxes"></div>
+            </div>
+
+            <div class="modal-section">
+                <h3 style="color: #333; font-size: 16px; font-weight: 600;">📊 สรุป</h3>
+                <div class="modal-item" style="border-left-color: #4CAF50;">
+                    <div class="modal-item-name">รายรับรวม</div>
+                    <div class="modal-item-detail" id="modalTotalIncome">0 บาท</div>
+                </div>
+                <div class="modal-item" style="border-left-color: #F44336;">
+                    <div class="modal-item-name">รายจ่ายรวม</div>
+                    <div class="modal-item-detail" id="modalTotalOutcome">0 บาท</div>
+                </div>
+                <div class="modal-item" style="border-left-color: #FF9500;">
+                    <div class="modal-item-name">กำไร</div>
+                    <div class="modal-item-detail" id="modalProfit">0 บาท</div>
+                </div>
+            </div>
+
+            <div class="modal-section" id="modalTimestampsSection">
+                <h3 style="color: #666; font-size: 16px; font-weight: 600;">⏰ ระบุการบันทึกข้อมูล</h3>
+                <div id="modalTimestamps"></div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+
+    <script>
+        // Box configuration
+        const postalBoxesData = [
+            { id: 'pOON', name: 'OON', size: '9.75×14×6', incomePrice: 3, outcomePrice: 2 },
+            { id: 'pOO', name: 'OO', size: '9.75×14×6', incomePrice: 3, outcomePrice: 2 },
+            { id: 'pO', name: 'O', size: '11×17×6', incomePrice: 4, outcomePrice: 3 },
+            { id: 'pO4', name: 'O+4', size: '11×17×10', incomePrice: 5, outcomePrice: 4 },
+            { id: 'pA', name: 'A', size: '14×20×6', incomePrice: 5, outcomePrice: 4 },
+            { id: 'pAA', name: 'AA', size: '13×17×7', incomePrice: 5, outcomePrice: 4 },
+            { id: 'p2A', name: '2A', size: '14×20×12', incomePrice: 5, outcomePrice: 4 },
+            { id: 'pB', name: 'B', size: '17×25×9', incomePrice: 6, outcomePrice: 5 },
+            { id: 'p2B', name: '2B', size: '17×25×18', incomePrice: 8, outcomePrice: 6 },
+            { id: 'pC', name: 'C', size: '20×30×11', incomePrice: 10, outcomePrice: 7 },
+            { id: 'p2C', name: '2C', size: '20×30×22', incomePrice: 12, outcomePrice: 9 },
+            { id: 'pCD', name: 'CD', size: '15×15×15', incomePrice: 6, outcomePrice: 5 },
+            { id: 'pC8', name: 'C+8', size: '20×30×19', incomePrice: 12, outcomePrice: 9 },
+            { id: 'pD', name: 'D', size: '22×35×14', incomePrice: 12, outcomePrice: 9 },
+            { id: 'p2D', name: '2D', size: '22×35×28', incomePrice: 15, outcomePrice: 12 },
+            { id: 'pD11', name: 'D+11', size: '22×35×25', incomePrice: 15, outcomePrice: 12 },
+            { id: 'pE', name: 'E', size: '24×40×17', incomePrice: 15, outcomePrice: 12 },
+            { id: 'pF', name: 'F', size: '30×46×??', incomePrice: 25, outcomePrice: 20 }
+        ];
+
+        const kerryBoxesData = [
+            { id: 'kmini', name: 'Mini', size: '14x20x6 cm', incomePrice: 5, outcomePrice: 3 },
+            { id: 'ks', name: 'S', size: '20x30x11 cm', incomePrice: 10, outcomePrice: 8 },
+            { id: 'ksp', name: 'S+', size: '24x37x14 cm', incomePrice: 15, outcomePrice: 13 },
+            { id: 'km', name: 'M', size: '27x43x20 cm', incomePrice: 20, outcomePrice: 18 },
+            { id: 'kmp', name: 'M+', size: '35x45x25 cm', incomePrice: 25, outcomePrice: 23 },
+            { id: 'kl', name: 'L', size: '40x50x30 cm', incomePrice: 30, outcomePrice: 28 },
+            { id: 'kfruit_s', name: 'ผลไม้เล็ก', size: '', incomePrice: 25, outcomePrice: 23 },
+            { id: 'kfruit_m', name: 'ผลไม้กลาง', size: '', incomePrice: 30, outcomePrice: 28 },
+            { id: 'kfruit_l', name: 'ผลไม้ใหญ่', size: '', incomePrice: 35, outcomePrice: 33 }
+        ];
+
+        let dailyData = {};
+        let stockData = {};
+        let holidays = {};
+        let monthlyChart = null;
+
+        // Initialize
+        window.addEventListener('load', function() {
+            dailyData = JSON.parse(localStorage.getItem('kerryData')) || {};
+            holidays = JSON.parse(localStorage.getItem('kerryHolidays')) || {};
+            stockData = JSON.parse(localStorage.getItem('kerryStock')) || {};
+            
+            initializeBoxUI();
+            initializeStockUI();
+            document.getElementById('dateInput').valueAsDate = new Date();
+            updateDateInfo();
+        });
+
+        // Initialize box UI
+        function initializeBoxUI() {
+            // Income sections
+            const postalIncome = document.getElementById('postalBoxesIncome');
+            const kerryIncome = document.getElementById('kerryBoxesIncome');
+            const postalOutcome = document.getElementById('postalBoxesOutcome');
+            const kerryOutcome = document.getElementById('kerryBoxesOutcome');
+
+            postalBoxesData.forEach(box => {
+                const html = `
+                    <div class="box-input-row">
+                        <div>
+                            <label>📦 ${box.name}</label>
+                            <small>${box.size}</small>
+                        </div>
+                        <div>
+                            <label>จำนวน</label>
+                            <input type="number" class="box-input" id="${box.id}_income_qty" min="0" value="0">
+                        </div>
+                        <div>
+                            <label>ราคา/หน่วย</label>
+                            <input type="number" class="box-input" id="${box.id}_income_price" min="0" readonly style="background: #f0f0f0; cursor: not-allowed;">
+                        </div>
+                    </div>
+                `;
+                postalIncome.innerHTML += html;
+
+                const outHtml = `
+                    <div class="box-input-row">
+                        <div>
+                            <label>📦 ${box.name}</label>
+                            <small>${box.size}</small>
+                        </div>
+                        <div>
+                            <label>จำนวน</label>
+                            <input type="number" class="box-input" id="${box.id}_outcome_qty" min="0" value="0">
+                        </div>
+                        <div>
+                            <label>ราคา/หน่วย</label>
+                            <input type="number" class="box-input" id="${box.id}_outcome_price" min="0" readonly style="background: #f0f0f0; cursor: not-allowed;">
+                        </div>
+                    </div>
+                `;
+                postalOutcome.innerHTML += outHtml;
             });
 
-            const dateKey = currentDate.toISOString().split('T')[0];
-            const monthKey = currentDate.toISOString().slice(0, 7);
+            kerryBoxesData.forEach(box => {
+                const html = `
+                    <div class="box-input-row">
+                        <div>
+                            <label>📦 ${box.name}</label>
+                            <small>${box.size}</small>
+                        </div>
+                        <div>
+                            <label>จำนวน</label>
+                            <input type="number" class="box-input" id="${box.id}_income_qty" min="0" value="0">
+                        </div>
+                        <div>
+                            <label>ราคา/หน่วย</label>
+                            <input type="number" class="box-input" id="${box.id}_income_price" min="0" readonly style="background: #f0f0f0; cursor: not-allowed;">
+                        </div>
+                    </div>
+                `;
+                kerryIncome.innerHTML += html;
 
-            // Load data from localStorage
-            useEffect(() => {
-                const savedData = localStorage.getItem('kerryData');
-                const savedHolidays = localStorage.getItem('kerryHolidays');
-                if (savedData) setDailyData(JSON.parse(savedData));
-                if (savedHolidays) setHolidays(JSON.parse(savedHolidays));
-            }, []);
+                const outHtml = `
+                    <div class="box-input-row">
+                        <div>
+                            <label>📦 ${box.name}</label>
+                            <small>${box.size}</small>
+                        </div>
+                        <div>
+                            <label>จำนวน</label>
+                            <input type="number" class="box-input" id="${box.id}_outcome_qty" min="0" value="0">
+                        </div>
+                        <div>
+                            <label>ราคา/หน่วย</label>
+                            <input type="number" class="box-input" id="${box.id}_outcome_price" min="0" readonly style="background: #f0f0f0; cursor: not-allowed;">
+                        </div>
+                    </div>
+                `;
+                kerryOutcome.innerHTML += outHtml;
+            });
 
-            // Save data to localStorage
-            const saveData = (data, type = 'data') => {
-                if (type === 'data') {
-                    localStorage.setItem('kerryData', JSON.stringify(data));
-                } else {
-                    localStorage.setItem('kerryHolidays', JSON.stringify(data));
-                }
-            };
-
-            const handleInputChange = (e) => {
-                const { name, value } = e.target;
-                setFormData(prev => ({ ...prev, [name]: value }));
-            };
-
-            const handleSaveEntry = () => {
-                if (!formData.deliveryFee && !formData.boxFee && !formData.outcome) {
-                    alert('กรุณากรอกข้อมูลอย่างน้อยหนึ่งรายการ');
-                    return;
-                }
-                
-                const newData = {
-                    ...dailyData,
-                    [dateKey]: {
-                        deliveryFee: parseFloat(formData.deliveryFee) || 0,
-                        boxFee: parseFloat(formData.boxFee) || 0,
-                        outcome: parseFloat(formData.outcome) || 0,
-                        notes: formData.notes,
-                        date: dateKey
-                    }
-                };
-                
-                setDailyData(newData);
-                saveData(newData);
-                setFormData({ deliveryFee: '', boxFee: '', outcome: '', notes: '' });
-                alert('บันทึกข้อมูลสำเร็จ');
-            };
-
-            const handleAddHoliday = () => {
-                if (!newHoliday) return;
-                const newHolidays = { ...holidays, [newHoliday]: true };
-                setHolidays(newHolidays);
-                saveData(newHolidays, 'holidays');
-                setNewHoliday('');
-            };
-
-            const handleRemoveHoliday = (date) => {
-                const newHolidays = { ...holidays };
-                delete newHolidays[date];
-                setHolidays(newHolidays);
-                saveData(newHolidays, 'holidays');
-            };
-
-            const currentDayData = dailyData[dateKey] || { deliveryFee: 0, boxFee: 0, outcome: 0, notes: '' };
-
-            const getMonthlyData = () => {
-                const monthEntries = Object.entries(dailyData).filter(([key]) => key.startsWith(monthKey));
-                const summary = {
-                    totalIncome: 0,
-                    totalOutcome: 0,
-                    daysWithData: 0,
-                    deliveryTotal: 0,
-                    boxTotal: 0
-                };
-
-                monthEntries.forEach(([, data]) => {
-                    summary.deliveryTotal += data.deliveryFee;
-                    summary.boxTotal += data.boxFee;
-                    summary.totalIncome += data.deliveryFee + data.boxFee;
-                    summary.totalOutcome += data.outcome;
-                    summary.daysWithData++;
+            // Set prices with JavaScript
+            setTimeout(() => {
+                postalBoxesData.forEach(box => {
+                    const incomeInput = document.getElementById(`${box.id}_income_price`);
+                    const outcomeInput = document.getElementById(`${box.id}_outcome_price`);
+                    if (incomeInput) incomeInput.value = box.incomePrice;
+                    if (outcomeInput) outcomeInput.value = box.outcomePrice;
                 });
 
-                return summary;
-            };
-
-            const getChartData = () => {
-                const monthEntries = Object.entries(dailyData)
-                    .filter(([key]) => key.startsWith(monthKey))
-                    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
-
-                return monthEntries.map(([date, data]) => ({
-                    date: new Date(date).toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }),
-                    income: data.deliveryFee + data.boxFee,
-                    outcome: data.outcome,
-                    profit: (data.deliveryFee + data.boxFee) - data.outcome
-                }));
-            };
-
-            const handleExport = () => {
-                const monthEntries = Object.entries(dailyData)
-                    .filter(([key]) => key.startsWith(monthKey))
-                    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
-
-                const wb = XLSX.utils.book_new();
-                const wsData = [
-                    ['วันที่', 'ค่าส่งของ', 'ค่ากล่อง', 'รายได้รวม', 'รายจ่าย', 'กำไร', 'หมายเหตุ']
-                ];
-
-                monthEntries.forEach(([date, data]) => {
-                    const income = data.deliveryFee + data.boxFee;
-                    const profit = income - data.outcome;
-                    wsData.push([date, data.deliveryFee, data.boxFee, income, data.outcome, profit, data.notes]);
+                kerryBoxesData.forEach(box => {
+                    const incomeInput = document.getElementById(`${box.id}_income_price`);
+                    const outcomeInput = document.getElementById(`${box.id}_outcome_price`);
+                    if (incomeInput) incomeInput.value = box.incomePrice;
+                    if (outcomeInput) outcomeInput.value = box.outcomePrice;
                 });
-
-                const summary = getMonthlyData();
-                wsData.push([]);
-                wsData.push([`สรุปเดือน ${new Date(monthKey).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}`]);
-                wsData.push(['ค่าส่งของ', summary.deliveryTotal]);
-                wsData.push(['ค่ากล่อง', summary.boxTotal]);
-                wsData.push(['รายได้รวม', summary.totalIncome]);
-                wsData.push(['รายจ่าย', summary.totalOutcome]);
-                wsData.push(['กำไรสุทธิ', summary.totalIncome - summary.totalOutcome]);
-
-                const ws = XLSX.utils.aoa_to_sheet(wsData);
-                ws['!cols'] = [{ wch: 15 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 20 }];
-                XLSX.utils.book_append_sheet(wb, ws, "รายงาน");
-                XLSX.writeFile(wb, `Kerry_${monthKey}.xlsx`);
-            };
-
-            const monthlyData = getMonthlyData();
-            const chartData = getChartData();
-            const isHoliday = new Date(dateKey).getDay() === 0 || holidays[dateKey];
-
-            return (
-                <div style={{ fontFamily: 'var(--font-sans)', maxWidth: '1000px', margin: '0 auto' }}>
-                    {/* Header */}
-                    <div style={{ marginBottom: '2rem', borderBottom: '2px solid #FF9500', paddingBottom: '1rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '0.5rem' }}>
-                            <i className="ti ti-package" style={{ fontSize: '32px', color: '#FF9500' }}></i>
-                            <div>
-                                <h1 style={{ fontSize: '24px', fontWeight: 500, margin: '0', color: 'var(--color-text-primary)' }}>Kerry ร้านส่งของ</h1>
-                                <p style={{ fontSize: '13px', margin: '0', color: 'var(--color-text-secondary)' }}>ระบบจัดการรายได้-รายจ่าย</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Date and Status */}
-                    <div style={{ 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '1rem', 
-                        marginBottom: '2rem',
-                        background: isHoliday ? '#FFE8D6' : 'var(--color-background-secondary)',
-                        padding: '1rem',
-                        borderRadius: 'var(--border-radius-lg)',
-                        border: '0.5px solid ' + (isHoliday ? '#FF9500' : 'var(--color-border-tertiary)')
-                    }}>
-                        <input 
-                            type="date" 
-                            value={dateKey}
-                            onChange={(e) => setCurrentDate(new Date(e.target.value + 'T00:00:00'))}
-                        />
-                        <div style={{ flex: 1 }}>
-                            <p style={{ margin: 0, fontSize: '14px', fontWeight: 500 }}>
-                                {new Date(dateKey).toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                            </p>
-                            {isHoliday && <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#FF7500', fontWeight: 500 }}>🎉 วันหยุด</p>}
-                        </div>
-                    </div>
-
-                    {/* Tabs */}
-                    <div style={{ display: 'flex', gap: '8px', marginBottom: '1.5rem', borderBottom: '0.5px solid var(--color-border-tertiary)', overflowX: 'auto' }}>
-                        {[
-                            { id: 'entry', label: 'บันทึกรายวัน', icon: 'ti-notes' },
-                            { id: 'monthly', label: 'รายงานเดือน', icon: 'ti-chart-bar' },
-                            { id: 'holidays', label: 'วันหยุด', icon: 'ti-calendar' }
-                        ].map(tab => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                style={{
-                                    padding: '0.75rem 1rem',
-                                    border: 'none',
-                                    background: 'transparent',
-                                    borderBottom: activeTab === tab.id ? '2px solid #FF9500' : '2px solid transparent',
-                                    color: activeTab === tab.id ? '#FF7500' : 'var(--color-text-secondary)',
-                                    cursor: 'pointer',
-                                    fontSize: '14px',
-                                    fontWeight: activeTab === tab.id ? 500 : 400,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    whiteSpace: 'nowrap'
-                                }}
-                            >
-                                <i className={`ti ${tab.icon}`} style={{ fontSize: '16px' }}></i>
-                                {tab.label}
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* Daily Entry Tab */}
-                    {activeTab === 'entry' && (
-                        <div style={{ background: 'var(--color-background-primary)', padding: '1.5rem', borderRadius: 'var(--border-radius-lg)', border: '0.5px solid var(--color-border-tertiary)' }}>
-                            <h2 style={{ fontSize: '16px', fontWeight: 500, marginTop: 0, marginBottom: '1rem', color: 'var(--color-text-primary)' }}>บันทึกข้อมูลวันนี้</h2>
-                            
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '1.5rem' }}>
-                                <div>
-                                    <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>ค่าส่งของ (บาท)</label>
-                                    <input 
-                                        type="number" 
-                                        name="deliveryFee"
-                                        value={formData.deliveryFee}
-                                        onChange={handleInputChange}
-                                        placeholder="0"
-                                        style={{ width: '100%' }}
-                                    />
-                                </div>
-                                <div>
-                                    <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>ค่ากล่อง (บาท)</label>
-                                    <input 
-                                        type="number" 
-                                        name="boxFee"
-                                        value={formData.boxFee}
-                                        onChange={handleInputChange}
-                                        placeholder="0"
-                                        style={{ width: '100%' }}
-                                    />
-                                </div>
-                                <div>
-                                    <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>รายจ่าย (บาท)</label>
-                                    <input 
-                                        type="number" 
-                                        name="outcome"
-                                        value={formData.outcome}
-                                        onChange={handleInputChange}
-                                        placeholder="0"
-                                        style={{ width: '100%' }}
-                                    />
-                                </div>
-                            </div>
-
-                            <div style={{ marginBottom: '1.5rem' }}>
-                                <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '6px' }}>หมายเหตุ</label>
-                                <textarea 
-                                    name="notes"
-                                    value={formData.notes}
-                                    onChange={handleInputChange}
-                                    placeholder="เช่น ค่าน้ำมัน ค่าที่จอดรถ ฯลฯ"
-                                    style={{ width: '100%', minHeight: '80px', resize: 'vertical' }}
-                                />
-                            </div>
-
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '1.5rem' }}>
-                                <div style={{ background: '#FFF3E0', padding: '0.75rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #FFD6B0' }}>
-                                    <p style={{ fontSize: '11px', color: '#B86D00', margin: 0, marginBottom: '4px' }}>รายได้รวม</p>
-                                    <p style={{ fontSize: '18px', fontWeight: 500, color: '#FF7500', margin: 0 }}>{(currentDayData.deliveryFee + currentDayData.boxFee).toLocaleString('th-TH')}</p>
-                                </div>
-                                <div style={{ background: '#F3E5F5', padding: '0.75rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #E1BEE7' }}>
-                                    <p style={{ fontSize: '11px', color: '#6A1B9A', margin: 0, marginBottom: '4px' }}>รายจ่าย</p>
-                                    <p style={{ fontSize: '18px', fontWeight: 500, color: '#6A1B9A', margin: 0 }}>{(currentDayData.outcome).toLocaleString('th-TH')}</p>
-                                </div>
-                            </div>
-
-                            <button 
-                                onClick={handleSaveEntry}
-                                style={{
-                                    width: '100%',
-                                    padding: '0.75rem',
-                                    background: '#FF9500',
-                                    color: 'white',
-                                    border: 'none',
-                                    borderRadius: 'var(--border-radius-md)',
-                                    fontWeight: 500,
-                                    cursor: 'pointer',
-                                    fontSize: '14px'
-                                }}
-                            >
-                                <i className="ti ti-check" style={{ marginRight: '6px' }}></i>
-                                บันทึกข้อมูล
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Monthly Report Tab */}
-                    {activeTab === 'monthly' && (
-                        <div style={{ background: 'var(--color-background-primary)', padding: '1.5rem', borderRadius: 'var(--border-radius-lg)', border: '0.5px solid var(--color-border-tertiary)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
-                                <div>
-                                    <h2 style={{ fontSize: '16px', fontWeight: 500, margin: '0 0 0.5rem 0', color: 'var(--color-text-primary)' }}>
-                                        รายงานเดือน {new Date(monthKey).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}
-                                    </h2>
-                                    <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0 }}>บันทึก {monthlyData.daysWithData} วัน</p>
-                                </div>
-                                <button 
-                                    onClick={handleExport}
-                                    style={{
-                                        padding: '0.5rem 1rem',
-                                        background: '#4CAF50',
-                                        color: 'white',
-                                        border: 'none',
-                                        borderRadius: 'var(--border-radius-md)',
-                                        cursor: 'pointer',
-                                        fontSize: '12px',
-                                        fontWeight: 500,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '6px'
-                                    }}
-                                >
-                                    <i className="ti ti-download"></i>
-                                    Export Excel
-                                </button>
-                            </div>
-
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '2rem' }}>
-                                <div style={{ background: '#FFF3E0', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #FFD6B0' }}>
-                                    <p style={{ fontSize: '11px', color: '#B86D00', margin: '0 0 8px 0', fontWeight: 500 }}>ค่าส่งของ</p>
-                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#FF7500', margin: 0 }}>{monthlyData.deliveryTotal.toLocaleString('th-TH')}</p>
-                                </div>
-                                <div style={{ background: '#F0F4FF', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #C5D9F7' }}>
-                                    <p style={{ fontSize: '11px', color: '#1976D2', margin: '0 0 8px 0', fontWeight: 500 }}>ค่ากล่อง</p>
-                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#1976D2', margin: 0 }}>{monthlyData.boxTotal.toLocaleString('th-TH')}</p>
-                                </div>
-                                <div style={{ background: '#E8F5E9', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #C8E6C9' }}>
-                                    <p style={{ fontSize: '11px', color: '#388E3C', margin: '0 0 8px 0', fontWeight: 500 }}>รายได้รวม</p>
-                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#388E3C', margin: 0 }}>{monthlyData.totalIncome.toLocaleString('th-TH')}</p>
-                                </div>
-                                <div style={{ background: '#FFEBEE', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '0.5px solid #FFCDD2' }}>
-                                    <p style={{ fontSize: '11px', color: '#C62828', margin: '0 0 8px 0', fontWeight: 500 }}>รายจ่าย</p>
-                                    <p style={{ fontSize: '20px', fontWeight: 500, color: '#C62828', margin: 0 }}>{monthlyData.totalOutcome.toLocaleString('th-TH')}</p>
-                                </div>
-                            </div>
-
-                            <div style={{ background: '#FFF3E0', padding: '1rem', borderRadius: 'var(--border-radius-md)', border: '2px solid #FF9500', marginBottom: '2rem' }}>
-                                <p style={{ fontSize: '12px', color: '#B86D00', margin: '0 0 8px 0', fontWeight: 500 }}>💰 กำไรสุทธิ</p>
-                                <p style={{ fontSize: '28px', fontWeight: 500, color: '#FF7500', margin: 0 }}>
-                                    {(monthlyData.totalIncome - monthlyData.totalOutcome).toLocaleString('th-TH')}
-                                </p>
-                            </div>
-
-                            {chartData.length > 0 ? (
-                                <>
-                                    <h3 style={{ fontSize: '14px', fontWeight: 500, marginTop: '2rem', marginBottom: '1rem', color: 'var(--color-text-primary)' }}>กราฟรายได้และรายจ่าย</h3>
-                                    <div style={{ marginBottom: '2rem' }}>
-                                        <ResponsiveContainer width="100%" height={300}>
-                                            <BarChart data={chartData}>
-                                                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary)" />
-                                                <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
-                                                <YAxis tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
-                                                <Tooltip 
-                                                    formatter={(value) => value.toLocaleString('th-TH')}
-                                                    contentStyle={{ background: 'var(--color-background-primary)', border: '0.5px solid var(--color-border-tertiary)' }}
-                                                />
-                                                <Legend />
-                                                <Bar dataKey="income" fill="#FF9500" name="รายได้" />
-                                                <Bar dataKey="outcome" fill="#9C27B0" name="รายจ่าย" />
-                                            </BarChart>
-                                        </ResponsiveContainer>
-                                    </div>
-
-                                    <h3 style={{ fontSize: '14px', fontWeight: 500, marginTop: '2rem', marginBottom: '1rem', color: 'var(--color-text-primary)' }}>แนวโน้มกำไร</h3>
-                                    <div style={{ marginBottom: '2rem' }}>
-                                        <ResponsiveContainer width="100%" height={300}>
-                                            <LineChart data={chartData}>
-                                                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary)" />
-                                                <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
-                                                <YAxis tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
-                                                <Tooltip 
-                                                    formatter={(value) => value.toLocaleString('th-TH')}
-                                                    contentStyle={{ background: 'var(--color-background-primary)', border: '0.5px solid var(--color-border-tertiary)' }}
-                                                />
-                                                <Legend />
-                                                <Line type="monotone" dataKey="profit" stroke="#FF7500" strokeWidth={2} name="กำไร" dot={{ fill: '#FF7500' }} />
-                                            </LineChart>
-                                        </ResponsiveContainer>
-                                    </div>
-                                </>
-                            ) : (
-                                <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-                                    <p>ยังไม่มีข้อมูลในเดือนนี้ กรุณาเพิ่มข้อมูลจากแท็บ "บันทึกรายวัน"</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {/* Holidays Tab */}
-                    {activeTab === 'holidays' && (
-                        <div style={{ background: 'var(--color-background-primary)', padding: '1.5rem', borderRadius: 'var(--border-radius-lg)', border: '0.5px solid var(--color-border-tertiary)' }}>
-                            <h2 style={{ fontSize: '16px', fontWeight: 500, marginTop: 0, marginBottom: '1rem', color: 'var(--color-text-primary)' }}>จัดการวันหยุด</h2>
-                            
-                            <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '1rem' }}>🔔 วันอาทิตย์จะถือเป็นวันหยุดอัตโนมัติ คุณสามารถเพิ่มวันหยุดเพิ่มเติมได้</p>
-
-                            <div style={{ display: 'flex', gap: '8px', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-                                <input 
-                                    type="date" 
-                                    value={newHoliday}
-                                    onChange={(e) => setNewHoliday(e.target.value)}
-                                    style={{ flex: 1, minWidth: '150px' }}
-                                />
-                                <button 
-                                    onClick={handleAddHoliday}
-                                    style={{
-                                        padding: '0.5rem 1rem',
-                                        background: '#FF9500',
-                                        color: 'white',
-                                        border: 'none',
-                                        borderRadius: 'var(--border-radius-md)',
-                                        cursor: 'pointer',
-                                        fontWeight: 500
-                                    }}
-                                >
-                                    <i className="ti ti-plus"></i>
-                                </button>
-                            </div>
-
-                            <div>
-                                <h3 style={{ fontSize: '13px', fontWeight: 500, marginBottom: '0.75rem', color: 'var(--color-text-primary)' }}>วันหยุดเพิ่มเติม</h3>
-                                {Object.keys(holidays).length > 0 ? (
-                                    <div style={{ display: 'grid', gap: '8px' }}>
-                                        {Object.keys(holidays).sort().map(date => (
-                                            <div 
-                                                key={date}
-                                                style={{
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'space-between',
-                                                    padding: '0.75rem',
-                                                    background: '#FFF3E0',
-                                                    borderRadius: 'var(--border-radius-md)',
-                                                    border: '0.5px solid #FFD6B0'
-                                                }}
-                                            >
-                                                <span style={{ fontSize: '13px', color: '#B86D00', fontWeight: 500 }}>
-                                                    {new Date(date).toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                                                </span>
-                                                <button 
-                                                    onClick={() => handleRemoveHoliday(date)}
-                                                    style={{
-                                                        padding: '0.25rem 0.5rem',
-                                                        background: 'transparent',
-                                                        border: '0.5px solid #FFD6B0',
-                                                        color: '#B86D00',
-                                                        borderRadius: 'var(--border-radius-md)',
-                                                        cursor: 'pointer',
-                                                        fontSize: '12px'
-                                                    }}
-                                                >
-                                                    <i className="ti ti-trash"></i>
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>ยังไม่มีวันหยุดเพิ่มเติม</p>
-                                )}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            );
+            }, 100);
         }
 
-        ReactDOM.render(<KerryAccounting />, document.getElementById('root'));
+        // Switch tabs
+        function switchTab(event, tabName) {
+            event.preventDefault();
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'monthly') {
+                updateMonthlyReport();
+            } else if (tabName === 'stats') {
+                const month = document.getElementById('statsMonth').value;
+                if (month) {
+                    updateBoxStats();
+                } else {
+                    const currentDate = new Date(document.getElementById('dateInput').value + 'T00:00:00');
+                    document.getElementById('statsMonth').value = currentDate.toISOString().slice(0, 7);
+                }
+            } else if (tabName === 'holidays') {
+                updateHolidayList();
+            }
+        }
+
+        // Update date info
+        function updateDateInfo() {
+            const dateInput = document.getElementById('dateInput').value;
+            const date = new Date(dateInput + 'T00:00:00');
+            
+            // Reset all inputs first
+            document.getElementById('totalDelivery').value = 0;
+            document.getElementById('flashDelivery').value = 0;
+            document.getElementById('slipInput').value = '';
+            document.getElementById('slipInputFlash').value = '';
+            document.getElementById('slipPreview').innerHTML = '';
+            document.getElementById('slipPreviewFlash').innerHTML = '';
+            
+            const dayName = date.toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('dayName').textContent = dayName;
+
+            const isHoliday = date.getDay() === 0 || holidays[dateInput];
+            const holidayLabel = document.getElementById('holidayLabel');
+            
+            // ตรวจสอบวันหยุด
+            if (isHoliday) {
+                holidayLabel.textContent = '🎉 วันหยุด (ไม่สามารถบันทึกได้)';
+                // Disable inputs
+                document.getElementById('totalDelivery').disabled = true;
+                document.getElementById('flashDelivery').disabled = true;
+                document.getElementById('slipInput').disabled = true;
+                document.getElementById('slipInputFlash').disabled = true;
+                document.querySelectorAll('.box-input').forEach(el => el.disabled = true);
+                document.querySelector('button[onclick="saveEntry()"]').disabled = true;
+                document.querySelector('button[onclick="saveBoxes()"]').disabled = true;
+                document.querySelector('button[onclick="deleteEntry()"]').disabled = true;
+                
+                // เปลี่ยนสี background
+                document.getElementById('totalDelivery').style.backgroundColor = '#ffcccc';
+                document.getElementById('flashDelivery').style.backgroundColor = '#ffcccc';
+                document.getElementById('slipInput').style.backgroundColor = '#ffcccc';
+                document.getElementById('slipInputFlash').style.backgroundColor = '#ffcccc';
+            } else {
+                holidayLabel.textContent = '';
+                // Enable inputs
+                document.getElementById('totalDelivery').disabled = false;
+                document.getElementById('flashDelivery').disabled = false;
+                document.getElementById('slipInput').disabled = false;
+                document.getElementById('slipInputFlash').disabled = false;
+                document.querySelectorAll('.box-input').forEach(el => el.disabled = false);
+                // Enable specifically
+                [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                    const incomeQtyEl = document.getElementById(`${box.id}_income_qty`);
+                    const outcomeQtyEl = document.getElementById(`${box.id}_outcome_qty`);
+                    const incomePriceEl = document.getElementById(`${box.id}_income_price`);
+                    const outcomePriceEl = document.getElementById(`${box.id}_outcome_price`);
+                    if (incomeQtyEl) incomeQtyEl.disabled = false;
+                    if (outcomeQtyEl) outcomeQtyEl.disabled = false;
+                    if (incomePriceEl) incomePriceEl.disabled = false;
+                    if (outcomePriceEl) outcomePriceEl.disabled = false;
+                });
+                document.querySelector('button[onclick="saveEntry()"]').disabled = false;
+                document.querySelector('button[onclick="saveBoxes()"]').disabled = false;
+                document.querySelector('button[onclick="deleteEntry()"]').disabled = false;
+                
+                // เปลี่ยนสี background กลับ
+                document.getElementById('totalDelivery').style.backgroundColor = '';
+                document.getElementById('flashDelivery').style.backgroundColor = '';
+                document.getElementById('slipInput').style.backgroundColor = '';
+                document.getElementById('slipInputFlash').style.backgroundColor = '';
+            }
+
+            const data = dailyData[dateInput] || { totalDelivery: 0, flashDelivery: 0, boxes: {}, slip: null };
+            // Don't load delivery data - keep it at 0
+            // document.getElementById('totalDelivery').value = data.totalDelivery || 0;
+            // document.getElementById('flashDelivery').value = data.flashDelivery || 0;
+            calculateDeliveryIncome();
+            
+            // Clear file input and show slip preview
+            document.getElementById('slipInput').value = '';
+            document.getElementById('slipInputFlash').value = '';
+            
+            if (data.slip) {
+                displaySlipPreview(data.slip, 'kerry');
+            } else {
+                document.getElementById('slipPreview').innerHTML = '';
+            }
+            
+            if (data.slipFlash) {
+                displaySlipPreview(data.slipFlash, 'flash');
+            } else {
+                document.getElementById('slipPreviewFlash').innerHTML = '';
+            }
+            
+            loadBoxData(data.boxes || {});
+            
+            // Reset all box quantities to 0 (keep prices)
+            [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                document.getElementById(`${box.id}_income_qty`).value = 0;
+                document.getElementById(`${box.id}_outcome_qty`).value = 0;
+            });
+        }
+
+        // Calculate delivery income (40%)
+        function calculateDeliveryIncome() {
+            const totalDelivery = parseFloat(document.getElementById('totalDelivery').value) || 0;
+            const flashDelivery = parseFloat(document.getElementById('flashDelivery').value) || 0;
+            
+            const deliveryIncome = totalDelivery * 0.18;
+            const flashIncome = flashDelivery * 0.18;
+            
+            document.getElementById('deliveryIncome').textContent = deliveryIncome.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('flashIncome').textContent = flashIncome.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Handle slip upload
+        function handleSlipUpload(type) {
+            const inputId = type === 'flash' ? 'slipInputFlash' : 'slipInput';
+            const input = document.getElementById(inputId);
+            const file = input.files[0];
+            
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64 = e.target.result;
+                displaySlipPreview(base64, type);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Display slip preview
+        function displaySlipPreview(slipData, type) {
+            const previewId = type === 'flash' ? 'slipPreviewFlash' : 'slipPreview';
+            const preview = document.getElementById(previewId);
+            
+            if (!slipData) {
+                preview.innerHTML = '';
+                return;
+            }
+
+            preview.innerHTML = `
+                <div style="position: relative; display: inline-block;">
+                    <img src="${slipData}" style="max-width: 300px; max-height: 300px; border-radius: 8px; border: 2px solid #FF9500; margin-bottom: 1rem;">
+                    <button class="btn-delete-row" onclick="removeSlip('${type}')" style="position: absolute; top: 8px; right: 8px;">✕</button>
+                </div>
+            `;
+        }
+
+        // Remove slip
+        function removeSlip(type) {
+            const inputId = type === 'flash' ? 'slipInputFlash' : 'slipInput';
+            const previewId = type === 'flash' ? 'slipPreviewFlash' : 'slipPreview';
+            const slipKey = type === 'flash' ? 'slipFlash' : 'slip';
+            
+            document.getElementById(inputId).value = '';
+            document.getElementById(previewId).innerHTML = '';
+            
+            const dateInput = document.getElementById('dateInput').value;
+            if (dailyData[dateInput]) {
+                delete dailyData[dateInput][slipKey];
+                localStorage.setItem('kerryData', JSON.stringify(dailyData));
+            }
+        }
+
+        // Load box data
+        function loadBoxData(boxData) {
+            [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                const incomeData = boxData[`${box.id}_income`] || { qty: 0, price: 0 };
+                const outcomeData = boxData[`${box.id}_outcome`] || { qty: 0, price: 0 };
+                
+                // Set quantity only
+                document.getElementById(`${box.id}_income_qty`).value = incomeData.qty || 0;
+                document.getElementById(`${box.id}_outcome_qty`).value = outcomeData.qty || 0;
+                
+                // Set price from box data (fixed prices)
+                document.getElementById(`${box.id}_income_price`).value = box.incomePrice || 0;
+                document.getElementById(`${box.id}_outcome_price`).value = box.outcomePrice || 0;
+            });
+        }
+
+        // Save entry
+        function saveEntry() {
+            const dateInput = document.getElementById('dateInput').value;
+            const totalDelivery = parseFloat(document.getElementById('totalDelivery').value) || 0;
+            const flashDelivery = parseFloat(document.getElementById('flashDelivery').value) || 0;
+            const slipInput = document.getElementById('slipInput').files[0];
+            const slipInputFlash = document.getElementById('slipInputFlash').files[0];
+
+            if (totalDelivery === 0 && flashDelivery === 0 && !Object.keys(dailyData[dateInput]?.boxes || {}).length) {
+                alert('กรุณากรอกข้อมูลอย่างน้อยหนึ่งรายการ');
+                return;
+            }
+
+            // Get current time
+            const now = new Date();
+            const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+            dailyData[dateInput] = {
+                totalDelivery: totalDelivery,
+                flashDelivery: flashDelivery,
+                boxes: dailyData[dateInput]?.boxes || {},
+                slip: dailyData[dateInput]?.slip || null,
+                slipFlash: dailyData[dateInput]?.slipFlash || null,
+                timestamps: dailyData[dateInput]?.timestamps || [],
+                lastDeliveryUpdate: currentTime
+            };
+
+            // Add timestamp
+            if (!dailyData[dateInput].timestamps.some(t => t.type === 'delivery' && t.time === currentTime)) {
+                dailyData[dateInput].timestamps.push({ type: 'delivery', time: currentTime });
+            }
+
+            let filesProcessed = 0;
+            let totalFiles = (slipInput ? 1 : 0) + (slipInputFlash ? 1 : 0);
+
+            const saveToStorage = () => {
+                filesProcessed++;
+                if (filesProcessed === totalFiles || totalFiles === 0) {
+                    localStorage.setItem('kerryData', JSON.stringify(dailyData));
+                    
+                    // Reset inputs
+                    document.getElementById('totalDelivery').value = 0;
+                    document.getElementById('flashDelivery').value = 0;
+                    document.getElementById('slipInput').value = '';
+                    document.getElementById('slipInputFlash').value = '';
+                    document.getElementById('slipPreview').innerHTML = '';
+                    document.getElementById('slipPreviewFlash').innerHTML = '';
+                    
+                    alert('✅ บันทึกข้อมูลสำเร็จ');
+                    calculateDeliveryIncome();
+                }
+            };
+
+            // Handle Kerry slip
+            if (slipInput) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    dailyData[dateInput].slip = e.target.result;
+                    saveToStorage();
+                };
+                reader.readAsDataURL(slipInput);
+            }
+
+            // Handle Flash slip
+            if (slipInputFlash) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    dailyData[dateInput].slipFlash = e.target.result;
+                    saveToStorage();
+                };
+                reader.readAsDataURL(slipInputFlash);
+            }
+
+            // If no files
+            if (totalFiles === 0) {
+                localStorage.setItem('kerryData', JSON.stringify(dailyData));
+                
+                // Reset inputs
+                document.getElementById('totalDelivery').value = 0;
+                document.getElementById('flashDelivery').value = 0;
+                document.getElementById('slipInput').value = '';
+                document.getElementById('slipInputFlash').value = '';
+                document.getElementById('slipPreview').innerHTML = '';
+                document.getElementById('slipPreviewFlash').innerHTML = '';
+                
+                alert('✅ บันทึกข้อมูลสำเร็จ');
+                calculateDeliveryIncome();
+            }
+        }
+
+        // Save boxes
+        function saveBoxes() {
+            const dateInput = document.getElementById('dateInput').value;
+            let boxes = dailyData[dateInput]?.boxes || {};
+
+            [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                const incomeQty = parseFloat(document.getElementById(`${box.id}_income_qty`).value) || 0;
+                const incomePrice = parseFloat(document.getElementById(`${box.id}_income_price`).value) || 0;
+                const outcomeQty = parseFloat(document.getElementById(`${box.id}_outcome_qty`).value) || 0;
+                const outcomePrice = parseFloat(document.getElementById(`${box.id}_outcome_price`).value) || 0;
+
+                // For income - accumulate quantity
+                if (incomeQty > 0 || incomePrice > 0) {
+                    if (boxes[`${box.id}_income`]) {
+                        // Add to existing
+                        boxes[`${box.id}_income`].qty += incomeQty;
+                    } else {
+                        // Create new
+                        boxes[`${box.id}_income`] = { qty: incomeQty, price: incomePrice };
+                    }
+                }
+
+                // For outcome - accumulate quantity
+                if (outcomeQty > 0 || outcomePrice > 0) {
+                    if (boxes[`${box.id}_outcome`]) {
+                        // Add to existing
+                        boxes[`${box.id}_outcome`].qty += outcomeQty;
+                    } else {
+                        // Create new
+                        boxes[`${box.id}_outcome`] = { qty: outcomeQty, price: outcomePrice };
+                    }
+                }
+            });
+
+            if (Object.keys(boxes).length === 0) {
+                alert('กรุณากรอกข้อมูลกล่องอย่างน้อยหนึ่งรายการ');
+                return;
+            }
+
+            if (!dailyData[dateInput]) {
+                dailyData[dateInput] = {};
+            }
+
+            // Get current time
+            const now = new Date();
+            const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+            dailyData[dateInput].boxes = boxes;
+            dailyData[dateInput].timestamps = dailyData[dateInput].timestamps || [];
+            
+            // Add timestamp for boxes
+            if (!dailyData[dateInput].timestamps.some(t => t.type === 'boxes' && t.time === currentTime)) {
+                dailyData[dateInput].timestamps.push({ type: 'boxes', time: currentTime });
+            }
+            
+            localStorage.setItem('kerryData', JSON.stringify(dailyData));
+            
+            // Update stock from this transaction
+            updateStockFromBoxes(dateInput);
+            localStorage.setItem('kerryStock', JSON.stringify(stockData));
+            
+            alert('✅ บันทึกค่ากล่องสำเร็จ');
+
+            // Reset only quantity inputs, keep prices
+            [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                document.getElementById(`${box.id}_income_qty`).value = 0;
+                document.getElementById(`${box.id}_income_price`).value = box.incomePrice;
+                document.getElementById(`${box.id}_outcome_qty`).value = 0;
+                document.getElementById(`${box.id}_outcome_price`).value = box.outcomePrice;
+            });
+        }
+
+        // Delete entry
+        function deleteEntry() {
+            const dateInput = document.getElementById('dateInput').value;
+            const data = dailyData[dateInput];
+
+            if (!data) {
+                alert('⚠️ ไม่มีข้อมูลในวันที่เลือก');
+                return;
+            }
+
+            const dateStr = new Date(dateInput).toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            if (confirm(`❓ ยืนยันการลบข้อมูลวันที่ ${dateStr} หรือไม่?`)) {
+                delete dailyData[dateInput];
+                localStorage.setItem('kerryData', JSON.stringify(dailyData));
+                document.getElementById('notes').value = '';
+                loadBoxData({});
+                alert('✅ ลบข้อมูลสำเร็จ');
+            }
+        }
+
+        // Delete from monthly
+        function deleteMonthlyEntry(dateStr) {
+            const data = dailyData[dateStr];
+            if (!data) return;
+            
+            const dateDisplay = new Date(dateStr).toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            if (confirm(`❓ ยืนยันการลบข้อมูลวันที่ ${dateDisplay} หรือไม่?`)) {
+                delete dailyData[dateStr];
+                localStorage.setItem('kerryData', JSON.stringify(dailyData));
+                updateMonthlyReport();
+                alert('✅ ลบข้อมูลสำเร็จ');
+            }
+        }
+
+        // Calculate totals
+        function calculateDayTotals(data) {
+            let income = 0, outcome = 0;
+            
+            // Delivery income (18% Kerry)
+            if (data.totalDelivery) {
+                income += data.totalDelivery * 0.18;
+            }
+            
+            // Flash delivery income (18%)
+            if (data.flashDelivery) {
+                income += data.flashDelivery * 0.18;
+            }
+            
+            // Box income/outcome
+            if (data.boxes) {
+                Object.entries(data.boxes).forEach(([key, val]) => {
+                    const amount = val.qty * val.price;
+                    if (key.includes('income')) {
+                        income += amount;
+                    } else {
+                        outcome += amount;
+                    }
+                });
+            }
+            
+            return { income, outcome, profit: income - outcome };
+        }
+
+        // Update monthly report
+        function updateMonthlyReport() {
+            const currentDate = new Date(document.getElementById('dateInput').value + 'T00:00:00');
+            const monthKey = currentDate.toISOString().slice(0, 7);
+            
+            const monthTitle = currentDate.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+            document.getElementById('monthTitle').textContent = 'รายงานเดือน ' + monthTitle;
+
+            let totalIncome = 0, totalOutcome = 0;
+            const tableBody = document.getElementById('monthTableBody');
+            tableBody.innerHTML = '';
+
+            const monthEntries = Object.entries(dailyData)
+                .filter(([key]) => key.startsWith(monthKey))
+                .sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
+
+            const chartDates = [], chartIncome = [], chartOutcome = [], chartProfit = [];
+
+            if (monthEntries.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">ยังไม่มีข้อมูลในเดือนนี้</td></tr>';
+                destroyChart();
+            } else {
+                monthEntries.forEach(([date, data]) => {
+                    const totals = calculateDayTotals(data);
+                    totalIncome += totals.income;
+                    totalOutcome += totals.outcome;
+
+                    const dateStr = new Date(date).toLocaleDateString('th-TH', { month: 'short', day: 'numeric' });
+                    const row = `
+                        <tr class="clickable-row" onclick="showDayDetail('${date}')">
+                            <td>${dateStr}</td>
+                            <td>${totals.income.toLocaleString('th-TH')}</td>
+                            <td>${totals.outcome.toLocaleString('th-TH')}</td>
+                            <td>${totals.profit.toLocaleString('th-TH')}</td>
+                            <td class="action-cell"><button class="btn-delete-row" onclick="event.stopPropagation(); deleteMonthlyEntry('${date}')">🗑️ ลบ</button></td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+
+                    chartDates.push(dateStr);
+                    chartIncome.push(totals.income);
+                    chartOutcome.push(totals.outcome);
+                    chartProfit.push(totals.profit);
+                });
+
+                drawChart(chartDates, chartIncome, chartOutcome, chartProfit);
+            }
+
+            document.getElementById('monthIncome').textContent = totalIncome.toLocaleString('th-TH');
+            document.getElementById('monthExpense').textContent = totalOutcome.toLocaleString('th-TH');
+            document.getElementById('monthProfit').textContent = (totalIncome - totalOutcome).toLocaleString('th-TH');
+            document.getElementById('monthInfo').textContent = `บันทึก ${monthEntries.length} วัน`;
+
+            // Update Top 10
+            const top10 = getTop10Boxes(monthKey);
+            const top10Body = document.getElementById('top10BoxesBody');
+            if (top10.length === 0) {
+                top10Body.innerHTML = '<tr><td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+            } else {
+                top10Body.innerHTML = top10.map((box, idx) => `
+                    <tr>
+                        <td>${idx + 1}.</td>
+                        <td>${box.name}</td>
+                        <td>${box.qty} ใบ</td>
+                        <td>${box.amount.toLocaleString('th-TH')} บาท</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Set stats month to current month
+            const monthStr = monthKey.substring(0, 7);
+            document.getElementById('statsMonth').value = monthStr;
+        }
+
+        // Destroy chart
+        function destroyChart() {
+            if (monthlyChart) {
+                monthlyChart.destroy();
+                monthlyChart = null;
+            }
+        }
+
+        // Draw chart
+        function drawChart(dates, income, outcome, profit) {
+            const ctx = document.getElementById('monthChart');
+            if (monthlyChart) monthlyChart.destroy();
+
+            monthlyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: '📊 รายได้',
+                            data: income,
+                            borderColor: '#4CAF50',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#4CAF50'
+                        },
+                        {
+                            label: '💸 รายจ่าย',
+                            data: outcome,
+                            borderColor: '#F44336',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#F44336'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toLocaleString('th-TH') + ' บาท';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('th-TH');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show day detail modal
+        function showDayDetail(dateStr) {
+            const data = dailyData[dateStr];
+            if (!data) return;
+
+            const date = new Date(dateStr + 'T00:00:00');
+            const dateDisplay = date.toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('modalDate').textContent = 'รายละเอียดวันที่ ' + dateDisplay;
+
+            // Delivery
+            const deliveryTotal = data.totalDelivery || 0;
+            const deliveryYour = deliveryTotal * 0.18;
+            const flashTotal = data.flashDelivery || 0;
+            const flashYour = flashTotal * 0.18;
+            
+            let deliveryHTML = `
+                <div style="background: #E3F2FD; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 3px solid #2196F3;">
+                    <strong>📦 Kerry Delivery</strong>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.5rem;">
+                        <div>
+                            <small style="color: #666;">รวมทั้งหมด:</small>
+                            <div>${deliveryTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                        </div>
+                        <div>
+                            <small style="color: #666;">ของคุณ (18%):</small>
+                            <div>${deliveryYour.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (flashTotal > 0) {
+                deliveryHTML += `
+                    <div style="background: #FFF3E0; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 3px solid #FF9500;">
+                        <strong>🚚 Flash Delivery</strong>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.5rem;">
+                            <div>
+                                <small style="color: #666;">รวมทั้งหมด:</small>
+                                <div>${flashTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            </div>
+                            <div>
+                                <small style="color: #666;">ของคุณ (18%):</small>
+                                <div>${flashYour.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('modalDeliveryTotal').innerHTML = deliveryHTML;
+
+            // Slip
+            const slipSection = document.getElementById('modalSlipSection');
+            const slipImage = document.getElementById('modalSlipImage');
+            let slipHTML = '';
+            
+            if (data.slip) {
+                slipHTML += `
+                    <div style="background: #E3F2FD; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                        <strong>📸 Slip Kerry</strong>
+                        <img src="${data.slip}" style="max-width: 100%; max-height: 300px; border-radius: 8px; border: 2px solid #2196F3; margin-top: 0.5rem;">
+                    </div>
+                `;
+            }
+            
+            if (data.slipFlash) {
+                slipHTML += `
+                    <div style="background: #FFF3E0; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                        <strong>📸 Slip Flash</strong>
+                        <img src="${data.slipFlash}" style="max-width: 100%; max-height: 300px; border-radius: 8px; border: 2px solid #FF9500; margin-top: 0.5rem;">
+                    </div>
+                `;
+            }
+            
+            if (slipHTML) {
+                slipImage.innerHTML = slipHTML;
+                slipSection.style.display = 'block';
+            } else {
+                slipSection.style.display = 'none';
+            }
+
+            // Boxes
+            const incomeBoxesDiv = document.getElementById('modalIncomeBoxes');
+            const outcomeBoxesDiv = document.getElementById('modalOutcomeBoxes');
+            incomeBoxesDiv.innerHTML = '';
+            outcomeBoxesDiv.innerHTML = '';
+
+            let totalIncome = deliveryYour + flashYour, totalOutcome = 0;
+            const boxNames = {};
+            const postalIds = ['pOON', 'pOO', 'pO', 'pO4', 'pA', 'pAA', 'p2A', 'pB', 'p2B', 'pC', 'p2C', 'pCD', 'pC8', 'pD', 'p2D', 'pD11', 'pE', 'pF'];
+            const kerryIds = ['kmini', 'ks', 'ksp', 'km', 'kmp', 'kl', 'kfruit_s', 'kfruit_m', 'kfruit_l'];
+
+            [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                boxNames[box.id] = box.name;
+            });
+
+            if (data.boxes) {
+                // แยก income และ outcome
+                const incomePostal = {}, incomeKerry = {};
+                const outcomePostal = {}, outcomeKerry = {};
+
+                Object.entries(data.boxes).forEach(([key, val]) => {
+                    const boxId = key.replace('_income', '').replace('_outcome', '');
+                    const isPostal = postalIds.includes(boxId);
+                    const isKerry = kerryIds.includes(boxId);
+
+                    if (key.includes('income')) {
+                        if (isPostal) incomePostal[boxId] = val;
+                        if (isKerry) incomeKerry[boxId] = val;
+                    } else {
+                        if (isPostal) outcomePostal[boxId] = val;
+                        if (isKerry) outcomeKerry[boxId] = val;
+                    }
+                });
+
+                // Income
+                let incomeHTML = '';
+                
+                // Postal income
+                if (Object.keys(incomePostal).length > 0) {
+                    incomeHTML += '<div style="background: #E3F2FD; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 3px solid #2196F3;"><strong>📬 กล่องไปรษณีย์ (ขาย)</strong>';
+                    Object.entries(incomePostal).forEach(([boxId, val]) => {
+                        const amount = val.qty * val.price;
+                        incomeHTML += `
+                            <div class="modal-item">
+                                <div class="modal-item-name">📦 ${boxNames[boxId]}</div>
+                                <div class="modal-item-detail">${val.qty} ใบ × ${val.price.toLocaleString('th-TH', { minimumFractionDigits: 2 })} = ${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            </div>
+                        `;
+                        totalIncome += amount;
+                    });
+                    incomeHTML += '</div>';
+                }
+
+                // Kerry income
+                if (Object.keys(incomeKerry).length > 0) {
+                    incomeHTML += '<div style="background: #F3E5F5; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 3px solid #9C27B0;"><strong>🎁 กล่อง Kerry (ขาย)</strong>';
+                    Object.entries(incomeKerry).forEach(([boxId, val]) => {
+                        const amount = val.qty * val.price;
+                        incomeHTML += `
+                            <div class="modal-item">
+                                <div class="modal-item-name">📦 ${boxNames[boxId]}</div>
+                                <div class="modal-item-detail">${val.qty} ใบ × ${val.price.toLocaleString('th-TH', { minimumFractionDigits: 2 })} = ${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            </div>
+                        `;
+                        totalIncome += amount;
+                    });
+                    incomeHTML += '</div>';
+                }
+
+                if (incomeHTML === '') {
+                    incomeHTML = '<p class="text-muted">ไม่มีข้อมูล</p>';
+                }
+                incomeBoxesDiv.innerHTML = incomeHTML;
+
+                // Outcome
+                let outcomeHTML = '';
+
+                // Postal outcome
+                if (Object.keys(outcomePostal).length > 0) {
+                    outcomeHTML += '<div style="background: #FCE4EC; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 3px solid #E91E63;"><strong>📬 กล่องไปรษณีย์ (ซื้อ)</strong>';
+                    Object.entries(outcomePostal).forEach(([boxId, val]) => {
+                        const amount = val.qty * val.price;
+                        outcomeHTML += `
+                            <div class="modal-item">
+                                <div class="modal-item-name">📦 ${boxNames[boxId]}</div>
+                                <div class="modal-item-detail">${val.qty} ใบ × ${val.price.toLocaleString('th-TH', { minimumFractionDigits: 2 })} = ${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            </div>
+                        `;
+                        totalOutcome += amount;
+                    });
+                    outcomeHTML += '</div>';
+                }
+
+                // Kerry outcome
+                if (Object.keys(outcomeKerry).length > 0) {
+                    outcomeHTML += '<div style="background: #FFF3E0; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 3px solid #FF9500;"><strong>🎁 กล่อง Kerry (ซื้อ)</strong>';
+                    Object.entries(outcomeKerry).forEach(([boxId, val]) => {
+                        const amount = val.qty * val.price;
+                        outcomeHTML += `
+                            <div class="modal-item">
+                                <div class="modal-item-name">📦 ${boxNames[boxId]}</div>
+                                <div class="modal-item-detail">${val.qty} ใบ × ${val.price.toLocaleString('th-TH', { minimumFractionDigits: 2 })} = ${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            </div>
+                        `;
+                        totalOutcome += amount;
+                    });
+                    outcomeHTML += '</div>';
+                }
+
+                if (outcomeHTML === '') {
+                    outcomeHTML = '<p class="text-muted">ไม่มีข้อมูล</p>';
+                }
+                outcomeBoxesDiv.innerHTML = outcomeHTML;
+            } else {
+                incomeBoxesDiv.innerHTML = '<p class="text-muted">ไม่มีข้อมูล</p>';
+                outcomeBoxesDiv.innerHTML = '<p class="text-muted">ไม่มีข้อมูล</p>';
+            }
+
+            // Summary
+            const profit = totalIncome - totalOutcome;
+            document.getElementById('modalTotalIncome').textContent = totalIncome.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' บาท';
+            document.getElementById('modalTotalOutcome').textContent = totalOutcome.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' บาท';
+            document.getElementById('modalProfit').textContent = profit.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' บาท';
+
+            // Timestamps section with delete buttons and expand details
+            let timestampHTML = '';
+            
+            if (data.timestamps && data.timestamps.length > 0) {
+                // Sort by time
+                const sortedTimestamps = [...data.timestamps].sort((a, b) => a.time.localeCompare(b.time));
+                sortedTimestamps.forEach((entry, idx) => {
+                    const icon = entry.type === 'delivery' ? '💰' : '📦';
+                    const label = entry.type === 'delivery' ? 'บันทึกค่าส่ง' : 'บันทึกค่ากล่อง';
+                    const color = entry.type === 'delivery' ? '#E63946' : '#FF9500';
+                    const toggleId = `timestamp-${idx}`;
+                    
+                    timestampHTML += `
+                        <div style="background: white; margin-bottom: 0.75rem; border-radius: 8px; border-left: 3px solid ${color}; overflow: hidden;">
+                            <div style="padding: 1rem; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="flex: 1; cursor: pointer;" onclick="document.getElementById('${toggleId}').style.display = document.getElementById('${toggleId}').style.display === 'none' ? 'block' : 'none';">
+                                    <strong style="color: ${color}; font-size: 15px;">${entry.time}</strong>
+                                    <span style="margin-left: 1rem; font-size: 13px;">${icon} ${label}</span>
+                                    <span style="margin-left: 1rem; color: #999; font-size: 13px;">▼</span>
+                                </div>
+                                <button onclick="deleteTimestampEntry('${dateStr}', '${entry.type}', '${entry.time}')" 
+                                        style="background: #E74C3C; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.3s;">
+                                    🗑️ ลบ
+                                </button>
+                            </div>
+                            <div id="${toggleId}" style="display: none; padding: 0 1rem 1rem 1rem; border-top: 1px solid #eee;">
+                                ${getTimestampDetails(data, entry.type)}
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                timestampHTML = '<div style="text-align: center; padding: 1rem; color: #999;">ยังไม่มีการบันทึก</div>';
+            }
+            
+            document.getElementById('modalTimestamps').innerHTML = timestampHTML;
+
+            // Show modal
+            document.getElementById('dayModal').style.display = 'block';
+        }
+
+        // Get details of timestamp entry
+        function getTimestampDetails(data, type) {
+            let html = '';
+            
+            if (type === 'delivery') {
+                // Kerry delivery
+                const kerryTotal = data.totalDelivery || 0;
+                const kerryYour = kerryTotal * 0.18;
+                html += `
+                    <div style="padding: 0.75rem 0; border-bottom: 1px dotted #ddd;">
+                        <strong style="color: #2196F3;">📦 Kerry Delivery</strong>
+                        <div style="margin-top: 0.5rem; margin-left: 1rem; font-size: 13px;">
+                            <div>รวม: ${kerryTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            <div>ของคุณ (18%): ${kerryYour.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                        </div>
+                    </div>
+                `;
+                
+                // Flash delivery
+                const flashTotal = data.flashDelivery || 0;
+                const flashYour = flashTotal * 0.18;
+                if (flashTotal > 0) {
+                    html += `
+                        <div style="padding: 0.75rem 0; border-bottom: 1px dotted #ddd;">
+                            <strong style="color: #FF9500;">🚚 Flash Delivery</strong>
+                            <div style="margin-top: 0.5rem; margin-left: 1rem; font-size: 13px;">
+                                <div>รวม: ${flashTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                                <div>ของคุณ (18%): ${flashYour.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Slip
+                if (data.slip || data.slipFlash) {
+                    html += `
+                        <div style="padding: 0.75rem 0;">
+                            <strong>📸 Slip</strong>
+                            <div style="margin-top: 0.5rem; margin-left: 1rem; font-size: 13px;">
+                                ${data.slip ? '✓ Kerry slip' : ''}
+                                ${data.slip && data.slipFlash ? ', ' : ''}
+                                ${data.slipFlash ? '✓ Flash slip' : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+            } else if (type === 'boxes') {
+                // Boxes details - separated by Kerry and Postal - show only qty > 0
+                if (data.boxes && Object.keys(data.boxes).length > 0) {
+                    const boxNames = {};
+                    [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                        boxNames[box.id] = box.name;
+                    });
+                    
+                    const postalBoxes = {};
+                    const kerryBoxes = {};
+                    
+                    // Separate into postal and kerry - filter qty > 0
+                    Object.entries(data.boxes).forEach(([key, val]) => {
+                        if (val.qty === 0) return; // Skip qty = 0
+                        
+                        const [boxId, boxType] = key.split('_');
+                        const isPostal = postalBoxesData.some(b => b.id === boxId);
+                        
+                        if (isPostal) {
+                            postalBoxes[key] = { id: boxId, type: boxType, fullId: key, ...val };
+                        } else {
+                            kerryBoxes[key] = { id: boxId, type: boxType, fullId: key, ...val };
+                        }
+                    });
+                    
+                    html = '<div style="font-size: 13px;">';
+                    
+                    // Postal boxes
+                    if (Object.keys(postalBoxes).length > 0) {
+                        html += '<div style="margin-bottom: 1rem;"><strong style="color: #2196F3;">📬 ไปรษณีย์</strong>';
+                        Object.entries(postalBoxes).forEach(([key, val]) => {
+                            const boxName = boxNames[val.id] || val.id;
+                            const typeLabel = val.type === 'income' ? '📤 ขาย' : '📥 ซื้อ';
+                            const amount = val.qty * val.price;
+                            html += `
+                                <div style="padding: 0.5rem 0; border-bottom: 1px dotted #eee; margin-left: 1rem;">
+                                    ${typeLabel} ${boxName}: ${val.qty} ใบ × ${val.price.toLocaleString('th-TH', { minimumFractionDigits: 2 })} = ${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                    }
+                    
+                    // Kerry boxes
+                    if (Object.keys(kerryBoxes).length > 0) {
+                        html += '<div><strong style="color: #9C27B0;">🎁 Kerry</strong>';
+                        Object.entries(kerryBoxes).forEach(([key, val]) => {
+                            // Get full name including fruit type
+                            let boxName = boxNames[val.id] || val.id;
+                            if (val.fullId && (val.fullId.startsWith('kfruit_s') || val.fullId.startsWith('kfruit_m') || val.fullId.startsWith('kfruit_l'))) {
+                                const fruitType = val.fullId.split('_')[1];
+                                const fruitNames = { s: 'ผลไม้เล็ก', m: 'ผลไม้กลาง', l: 'ผลไม้ใหญ่' };
+                                boxName = fruitNames[fruitType] || boxName;
+                            }
+                            const typeLabel = val.type === 'income' ? '📤 ขาย' : '📥 ซื้อ';
+                            const amount = val.qty * val.price;
+                            html += `
+                                <div style="padding: 0.5rem 0; border-bottom: 1px dotted #eee; margin-left: 1rem;">
+                                    ${typeLabel} ${boxName}: ${val.qty} ใบ × ${val.price.toLocaleString('th-TH', { minimumFractionDigits: 2 })} = ${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                    }
+                    
+                    // If nothing to show
+                    if (Object.keys(postalBoxes).length === 0 && Object.keys(kerryBoxes).length === 0) {
+                        html = '<div style="color: #999; font-size: 13px;">ไม่มีการซื้อขาย</div>';
+                    }
+                    
+                    html += '</div>';
+                } else {
+                    html = '<div style="color: #999; font-size: 13px;">ไม่มีข้อมูลกล่อง</div>';
+                }
+            }
+            
+            return html;
+        }
+
+        function closeDayModal() {
+            document.getElementById('dayModal').style.display = 'none';
+        }
+
+        // Delete timestamp entry
+        function deleteTimestampEntry(dateStr, type, time) {
+            if (!confirm(`ต้องการลบการบันทึก ${type === 'delivery' ? 'ค่าส่ง' : 'ค่ากล่อง'} เวลา ${time} ไหม?`)) {
+                return;
+            }
+
+            if (!dailyData[dateStr]) return;
+
+            // Remove timestamp
+            if (dailyData[dateStr].timestamps) {
+                dailyData[dateStr].timestamps = dailyData[dateStr].timestamps.filter(t => !(t.type === type && t.time === time));
+            }
+
+            // Clear data for this type
+            if (type === 'delivery') {
+                dailyData[dateStr].totalDelivery = 0;
+                dailyData[dateStr].flashDelivery = 0;
+                dailyData[dateStr].slip = null;
+                dailyData[dateStr].slipFlash = null;
+            } else if (type === 'boxes') {
+                dailyData[dateStr].boxes = {};
+            }
+
+            localStorage.setItem('kerryData', JSON.stringify(dailyData));
+            alert('✅ ลบข้อมูลสำเร็จ');
+            
+            // Refresh modal
+            showDayDetail(dateStr);
+        }
+
+
+        // Calculate box statistics
+        // Initialize stock UI
+        function initializeStockUI() {
+            const postalContainer = document.getElementById('postalStockContainer');
+            const kerryContainer = document.getElementById('kerryStockContainer');
+            
+            postalContainer.innerHTML = '';
+            kerryContainer.innerHTML = '';
+            
+            const hasInitialStock = Object.keys(stockData).length > 0;
+            
+            // Postal boxes
+            postalBoxesData.forEach(box => {
+                const stock = stockData[box.id] || 0;
+                const isDisabled = hasInitialStock;
+                postalContainer.innerHTML += `
+                    <div style="background: white; padding: 1rem; border-radius: 12px; border-left: 3px solid #2196F3; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <strong>${box.name}</strong>
+                        <div style="margin-top: 0.75rem;">
+                            <label style="font-size: 13px; color: #666;">จำนวนคงเหลือ</label>
+                            <input type="number" id="stock_${box.id}" value="${stock}" min="0" ${isDisabled ? 'disabled' : ''} style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; margin-top: 0.5rem; ${isDisabled ? 'background: #f5f5f5; cursor: not-allowed;' : ''}">
+                            <small style="color: #999; margin-top: 0.25rem; display: block;">${isDisabled ? '✓ Stock ถูกบันทึกแล้ว' : ''}</small>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Kerry boxes
+            kerryBoxesData.forEach(box => {
+                const stock = stockData[box.id] || 0;
+                const isDisabled = hasInitialStock;
+                kerryContainer.innerHTML += `
+                    <div style="background: white; padding: 1rem; border-radius: 12px; border-left: 3px solid #9C27B0; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <strong>${box.name}</strong>
+                        <div style="margin-top: 0.75rem;">
+                            <label style="font-size: 13px; color: #666;">จำนวนคงเหลือ</label>
+                            <input type="number" id="stock_${box.id}" value="${stock}" min="0" ${isDisabled ? 'disabled' : ''} style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; margin-top: 0.5rem; ${isDisabled ? 'background: #f5f5f5; cursor: not-allowed;' : ''}">
+                            <small style="color: #999; margin-top: 0.25rem; display: block;">${isDisabled ? '✓ Stock ถูกบันทึกแล้ว' : ''}</small>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        // Save stock data (initial only)
+        function saveStockData() {
+            if (Object.keys(stockData).length > 0) {
+                alert('⚠️ Stock เริ่มต้นถูกบันทึกแล้ว\n\nจะอัพเดทตามการซื้อขายอัตโนมัติ');
+                return;
+            }
+            
+            [...postalBoxesData, ...kerryBoxesData].forEach(box => {
+                const value = parseFloat(document.getElementById(`stock_${box.id}`).value) || 0;
+                stockData[box.id] = value;
+            });
+            
+            localStorage.setItem('kerryStock', JSON.stringify(stockData));
+            alert('✅ บันทึก Stock เริ่มต้นสำเร็จ\n\nจากนี้ต่อไปจะคำนวนอัตโนมัติตามการซื้อขาย');
+            initializeStockUI();
+        }
+
+        // Reset stock data
+        function resetStockData() {
+            if (!confirm('⚠️ ยืนยันการ Reset Stock หรือไม่?\n\nคุณจะต้องพิมพ์ stock ใหม่จากเดือนนี้')) {
+                return;
+            }
+            
+            if (!confirm('⏰ นี่คือการยืนยันครั้งที่ 2\n\nข้อมูล Stock ทั้งหมดจะถูกลบและกลับสู่สถานะเริ่มต้น')) {
+                return;
+            }
+            
+            // Clear stock data
+            stockData = {};
+            localStorage.removeItem('kerryStock');
+            
+            alert('✅ Reset Stock สำเร็จ\n\nกรุณาพิมพ์ Stock ใหม่');
+            initializeStockUI();
+        }
+
+        // Update stock from purchase/sale
+        function updateStockFromBoxes(dateStr) {
+            if (Object.keys(stockData).length === 0) return; // No initial stock yet
+            
+            const data = dailyData[dateStr];
+            if (!data || !data.boxes) return;
+            
+            Object.entries(data.boxes).forEach(([key, val]) => {
+                const [boxId, boxType] = key.split('_');
+                if (!stockData[boxId]) return;
+                
+                if (boxType === 'income') {
+                    stockData[boxId] -= val.qty; // ขายออก = ลด stock
+                } else if (boxType === 'outcome') {
+                    stockData[boxId] += val.qty; // ซื้อเข้า = เพิ่ม stock
+                }
+            });
+        }
+
+        // Close day and generate report
+        function calculateBoxStats(monthKey) {
+            const stats = {};
+            const boxNames = {};
+
+            return sorted;
+        }
+
+        // Update box statistics
+        function updateBoxStats() {
+            const month = document.getElementById('statsMonth').value;
+            if (!month) {
+                alert('กรุณาเลือกเดือน');
+                return;
+            }
+
+            const stats = calculateBoxStats(month);
+            const postalStats = stats.filter(s => s.id.startsWith('p'));
+            const kerryStats = stats.filter(s => s.id.startsWith('k'));
+
+            // Update postal
+            const postalBody = document.getElementById('postalStatsBody');
+            if (postalStats.length === 0) {
+                postalBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+            } else {
+                postalBody.innerHTML = postalStats.map((s, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${s.name}</td>
+                        <td>${s.qty}</td>
+                        <td>${s.amount.toLocaleString('th-TH')}</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Update kerry
+            const kerryBody = document.getElementById('kerryStatsBody');
+            if (kerryStats.length === 0) {
+                kerryBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+            } else {
+                kerryBody.innerHTML = kerryStats.map((s, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${s.name}</td>
+                        <td>${s.qty}</td>
+                        <td>${s.amount.toLocaleString('th-TH')}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Get top 10 boxes for month report
+        function getTop10Boxes(monthKey) {
+            const stats = calculateBoxStats(monthKey);
+            return stats.slice(0, 10);
+        }
+
+        // Export Excel
+        function exportExcel() {
+            const currentDate = new Date(document.getElementById('dateInput').value + 'T00:00:00');
+            const monthKey = currentDate.toISOString().slice(0, 7);
+            
+            // BOM for UTF-8 (ให้ Excel อ่านไทยถูกต้อง)
+            let csv = '\uFEFF';
+            csv += 'วันที่,ค่าส่ง Kerry,ค่าส่ง Flash,รายรับ Kerry,รายรับ Flash,รายรับกล่องรวม,รายรับรวม,รายจ่ายรวม,กำไร\n';
+            
+            Object.entries(dailyData)
+                .filter(([key]) => key.startsWith(monthKey))
+                .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+                .forEach(([date, data]) => {
+                    const totals = calculateDayTotals(data);
+                    
+                    // Delivery income
+                    const kerryDelivery = data.totalDelivery || 0;
+                    const kerryDeliveryIncome = kerryDelivery * 0.18;
+                    const flashDelivery = data.flashDelivery || 0;
+                    const flashDeliveryIncome = flashDelivery * 0.18;
+                    
+                    // Box income
+                    let boxIncome = 0;
+                    if (data.boxes) {
+                        Object.entries(data.boxes).forEach(([key, val]) => {
+                            if (key.includes('income')) {
+                                boxIncome += val.qty * val.price;
+                            }
+                        });
+                    }
+                    
+                    const dateStr = new Date(date + 'T00:00:00').toLocaleDateString('th-TH');
+                    csv += `${dateStr},${kerryDelivery},${flashDelivery},${kerryDeliveryIncome.toFixed(2)},${flashDeliveryIncome.toFixed(2)},${boxIncome.toFixed(2)},${totals.income.toFixed(2)},${totals.outcome.toFixed(2)},${totals.profit.toFixed(2)}\n`;
+                });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Kerry_${monthKey}.csv`;
+            link.click();
+        }
+
+        // Holidays
+        function addHoliday() {
+            const dateInput = document.getElementById('newHolidayInput').value;
+            if (!dateInput) return;
+
+            holidays[dateInput] = true;
+            localStorage.setItem('kerryHolidays', JSON.stringify(holidays));
+            document.getElementById('newHolidayInput').value = '';
+            updateHolidayList();
+            updateDateInfo();
+        }
+
+        function removeHoliday(dateStr) {
+            delete holidays[dateStr];
+            localStorage.setItem('kerryHolidays', JSON.stringify(holidays));
+            updateHolidayList();
+            updateDateInfo();
+        }
+
+        function updateHolidayList() {
+            const list = document.getElementById('holidayList');
+            const keys = Object.keys(holidays).sort();
+
+            if (keys.length === 0) {
+                list.innerHTML = '<p class="text-center text-muted">ยังไม่มีวันหยุดเพิ่มเติม (อาทิตย์เป็นวันหยุดอัตโนมัติ)</p>';
+            } else {
+                list.innerHTML = keys.map(date => {
+                    const dateStr = new Date(date).toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                    return `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #FFF3E0; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid #FFD6B0;">
+                            <span style="font-size: 13px; color: #B86D00; font-weight: 500;">${dateStr}</span>
+                            <button class="btn-delete-row" onclick="removeHoliday('${date}')">🗑️ ลบ</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // AI Analysis functions
+
+        window.onclick = function(event) {
+            const dayModal = document.getElementById('dayModal');
+            if (event.target === dayModal) dayModal.style.display = 'none';
+        }
     </script>
 </body>
 </html>
